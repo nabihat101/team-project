@@ -52,18 +52,21 @@ public class ProfessorPageView extends JPanel implements ActionListener, Profess
     private final JButton homeButton = new JButton("Home");
     private final JButton profileButton = new JButton("My Profile");
     private final JButton generateEmailButton = new JButton("Generate Email");
+    private final JButton contactProfButton = new JButton("Contacted Professor");
+    private final String username;
 
-
-    /**
+    /**homeButton
      * Creates the professor page and listens for view model changes.
      *
      * @param professorPageViewModel the view model holding the page's state
      */
-    public ProfessorPageView(ProfessorPageViewModel professorPageViewModel, ViewManagerModel viewManagerModel) {
+    public ProfessorPageView(ProfessorPageViewModel professorPageViewModel, ViewManagerModel viewManagerModel, String username) {
         this.professorPageViewModel = professorPageViewModel;
         this.viewManagerModel = viewManagerModel;
         this.professorPageViewModel.addListener(this);
+        this.username = username;
         homeButton.addActionListener(this);
+        contactProfButton.addActionListener(this);
         profileButton.addActionListener(this);
         generateEmailButton.addActionListener(this);
 
@@ -96,6 +99,7 @@ public class ProfessorPageView extends JPanel implements ActionListener, Profess
         navigationPanel.add(profileButton);
         navigationPanel.add(generateEmailButton);
         navigationPanel.setAlignmentX(LEFT_ALIGNMENT);
+        navigationPanel.add(contactProfButton);
 
         institutionLabel.setFont(new Font(FONT, Font.PLAIN, 15));
         institutionLabel.setForeground(new Color(0xC3CCE0));
@@ -377,6 +381,12 @@ public class ProfessorPageView extends JPanel implements ActionListener, Profess
     public void actionPerformed(ActionEvent evt) {
         if (evt.getSource() == homeButton) {
             viewManagerModel.setCurrentViewName(RankedProfessorViewModel.VIEW_NAME);
+        }
+        else if (evt.getSource() == contactProfButton) {
+            professorPageController.saveProfessor(
+                    username,
+                    professorPageViewModel.getState().getProfessor()
+            );
         }
         else if (evt.getSource() == profileButton) {
             viewManagerModel.setCurrentViewName(UserProfileViewModel.VIEW_NAME);
