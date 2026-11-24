@@ -60,7 +60,7 @@ public class AppBuilder {
     private CardLayout cardLayout = new CardLayout();
     private ViewManagerModel viewManagerModel = new ViewManagerModel();
     private ViewManager viewManager = new ViewManager(cardPanel, cardLayout, viewManagerModel);
-
+    private String username;
     private LoginView loginView;
     private LoginViewModel loginViewModel;
     private final UserProfileDataAccessObject userDataAccessObject =
@@ -85,7 +85,7 @@ public class AppBuilder {
 
     private UserProfileView userProfileView;
     private UserProfileViewModel userProfileViewModel;
-
+    private UserProfileDataAccessObject userDAO;
     /**
      * builds components of application together
      */
@@ -111,6 +111,8 @@ public class AppBuilder {
     public AppBuilder addLoginUseCase() {
         LoginOutputBoundary loginOutputBoundary = new LoginPresenter(loginViewModel, viewManagerModel);
         LoginInputBoundary loginInteractor = new LoginInteractor(userDataAccessObject, loginOutputBoundary);
+        LoginInputBoundary loginInteractor = new LoginInteractor(loginDataObject, loginOutputBoundary);
+        this.username = loginDataObject.getUsername();
         LoginController loginController = new LoginController(loginInteractor);
         loginView.setLoginController(loginController);
         return this;
@@ -122,7 +124,7 @@ public class AppBuilder {
      */
     public AppBuilder addProfessorPageView() {
         professorPageViewModel = new ProfessorPageViewModel();
-        professorPageView = new ProfessorPageView(professorPageViewModel, viewManagerModel);
+        professorPageView = new ProfessorPageView(professorPageViewModel, viewManagerModel, this.username);
         cardPanel.add(professorPageView, ProfessorPageViewModel.VIEW_NAME);
         return this;
     }
@@ -174,7 +176,7 @@ public class AppBuilder {
         ProfessorPageOutputBoundary professorPagePresenter = new ProfessorPagePresenter(professorPageViewModel);
         professorDataAccessObject = new ProfessDataObject();
         ProfessorPageInputBoundary professorPageInteractor =
-                new ProfessorPageInteractor(professorDataAccessObject, professorPagePresenter);
+                new ProfessorPageInteractor(professorDataAccessObject, professorPagePresenter, userDAO);
         professorPageController = new ProfessorPageController(professorPageInteractor);
         professorPageView.setProfessorPageController(professorPageController);
         return this;
@@ -315,6 +317,8 @@ public class AppBuilder {
      * @return this AppBuilder
      */
     public AppBuilder addUserProfileUseCase() {
+        userDAO = new UserProfileDataAccessObject();
+        UserProfileDataAccessInterface dataAccess = userDAO;
         UserProfileOutputBoundary presenter = new UserProfilePresenter(userProfileViewModel);
         UserProfileInputBoundary interactor =
                 new UserProfileInteractor(userDataAccessObject, presenter);
