@@ -21,6 +21,8 @@ import interface_adapter.ViewManagerModel;
 
 // May need to change the imports depending on name
 import interface_adapter.rankedProf.RankedProfessorViewModel;
+
+//fix the connection to user profile page
 import interface_adapter.userprofile.UserProfileViewModel;
 
 /**
@@ -104,6 +106,7 @@ public class ProfessorPageView extends JPanel implements ActionListener, Profess
         nameLabel.setAlignmentX(LEFT_ALIGNMENT);
         institutionLabel.setAlignmentX(LEFT_ALIGNMENT);
 
+        panel.add(navigationPanel);
         panel.add(nameLabel);
         panel.add(Box.createVerticalStrut(8));
         panel.add(institutionLabel);
