@@ -22,9 +22,6 @@ import interface_adapter.ViewManagerModel;
 // May need to change the imports depending on name
 import interface_adapter.rankedProf.RankedProfessorViewModel;
 
-//fix the connection to user profile page
-import interface_adapter.userprofile.UserProfileViewModel;
-
 /**
  * Displays a professor's information and publications.
  */
