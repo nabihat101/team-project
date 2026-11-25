@@ -53,18 +53,17 @@ public class ProfessorPageView extends JPanel implements ActionListener, Profess
     private final JButton profileButton = new JButton("My Profile");
     private final JButton generateEmailButton = new JButton("Generate Email");
     private final JButton contactProfButton = new JButton("Contacted Professor");
-    private final String username;
+    private String username;
 
     /**homeButton
      * Creates the professor page and listens for view model changes.
      *
      * @param professorPageViewModel the view model holding the page's state
      */
-    public ProfessorPageView(ProfessorPageViewModel professorPageViewModel, ViewManagerModel viewManagerModel, String username) {
+    public ProfessorPageView(ProfessorPageViewModel professorPageViewModel, ViewManagerModel viewManagerModel) {
         this.professorPageViewModel = professorPageViewModel;
         this.viewManagerModel = viewManagerModel;
         this.professorPageViewModel.addListener(this);
-        this.username = username;
         homeButton.addActionListener(this);
         contactProfButton.addActionListener(this);
         profileButton.addActionListener(this);
@@ -115,6 +114,14 @@ public class ProfessorPageView extends JPanel implements ActionListener, Profess
         panel.add(navigationPanel);
 
         return panel;
+    }
+
+    /**
+     * Sets the username so we can use it for contacted professor
+     * @param username string
+     */
+    public void setUsername(String username) {
+        this.username = username;
     }
 
     /**
