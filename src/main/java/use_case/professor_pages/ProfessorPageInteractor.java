@@ -67,11 +67,8 @@ public class ProfessorPageInteractor implements ProfessorPageInputBoundary{
                 return;
             }
 
-            ContactedProfessor contactedProfessor =
-                    new ContactedProfessor(professor, LocalDate.now(), false);
-
+            ContactedProfessor contactedProfessor = new ContactedProfessor(professor, LocalDate.now(), false);
             user.addContactedProfessor(contactedProfessor);
-
             userDAO.saveContactedProfessor(username, contactedProfessor);
 
         } catch (RuntimeException e) {
