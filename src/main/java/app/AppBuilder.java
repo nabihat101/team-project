@@ -78,6 +78,8 @@ public class AppBuilder {
      */
     public AppBuilder() {
         cardPanel.setLayout(cardLayout);
+        userDAO = new UserProfileDataAccessObject();
+
     }
 
     /**
@@ -99,7 +101,6 @@ public class AppBuilder {
         LoginOutputBoundary loginOutputBoundary = new LoginPresenter(loginViewModel, viewManagerModel);
         LoginInputBoundary loginInteractor = new LoginInteractor(userDataAccessObject, loginOutputBoundary);
         LoginInputBoundary loginInteractor = new LoginInteractor(loginDataObject, loginOutputBoundary);
-        this.username = loginDataObject.getUsername();
         LoginController loginController = new LoginController(loginInteractor);
         loginView.setLoginController(loginController);
         return this;
@@ -111,7 +112,7 @@ public class AppBuilder {
      */
     public AppBuilder addProfessorPageView() {
         professorPageViewModel = new ProfessorPageViewModel();
-        professorPageView = new ProfessorPageView(professorPageViewModel, viewManagerModel, this.username);
+        professorPageView = new ProfessorPageView(professorPageViewModel, viewManagerModel);
         cardPanel.add(professorPageView, ProfessorPageViewModel.VIEW_NAME);
         return this;
     }
@@ -127,6 +128,14 @@ public class AppBuilder {
                 new ProfessorPageInteractor(professorDataAccessObject, professorPagePresenter, userDAO);
         professorPageController = new ProfessorPageController(professorPageInteractor);
         professorPageView.setProfessorPageController(professorPageController);
+
+        // listener so that when we get to this page, we set the username so that when someone wants to click contact prof. button, it works with username
+        viewManagerModel.addListener(() -> {
+            if (ProfessorPageViewModel.VIEW_NAME.equals(viewManagerModel.getCurrentViewName())) {
+                professorPageView.setUsername(loginDataObject.getUsername());
+            }
+        });
+
         return this;
     }
 
@@ -254,7 +263,6 @@ public class AppBuilder {
      * @return this AppBuilder
      */
     public AppBuilder addUserProfileUseCase() {
-        userDAO = new UserProfileDataAccessObject();
         UserProfileDataAccessInterface dataAccess = userDAO;
         UserProfileOutputBoundary presenter = new UserProfilePresenter(userProfileViewModel);
         UserProfileInputBoundary interactor =
