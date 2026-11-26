@@ -50,10 +50,12 @@ public class ProfessorPageInteractor implements ProfessorPageInputBoundary{
 
     /**
      * Saves professor to user's contacted professors
-     * @param professor - entity to be saved
+     * @param inputdata - has info to be saved
      */
-    public void saveProfessor(String username, Professor professor) {
+    public void saveProfessor(SaveProfessorInputData inputdata) {
 
+        Professor professor = inputdata.getProfessor();
+        String username = inputdata.getUsername();
         if (professor == null) {
             presenter.prepareFailView("Professor not found.");
             return;
