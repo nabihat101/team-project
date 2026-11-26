@@ -3,7 +3,6 @@ package interface_adapter.professor_pages;
 import entities.Professor;
 import use_case.professor_pages.ProfessorPageInputBoundary;
 import use_case.professor_pages.ProfessorPageInputData;
-import use_case.professor_pages.SaveProfessorInputData;
 
 /**
  * Controller for executing functions for use case
@@ -33,7 +32,7 @@ public class ProfessorPageController {
      * @param professor
      */
     public void saveProfessor(String username, Professor professor) {
-        SaveProfessorInputData inputData = new SaveProfessorInputData(username, professor);
+        ProfessorPageInputData inputData = new ProfessorPageInputData(username, professor);
         interactor.saveProfessor(inputData);
     }
 

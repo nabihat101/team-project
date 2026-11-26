@@ -117,7 +117,7 @@ public class ProfessorPagesInteractorTest {
         };
 
         ProfessorPageInputBoundary interactor = new ProfessorPageInteractor(professorDAO, presenter, userDAO);
-        SaveProfessorInputData inputData = new SaveProfessorInputData(username, professor);
+        ProfessorPageInputData inputData = new ProfessorPageInputData(username, professor);
         interactor.saveProfessor(inputData);
 
         // Check that the professor was added to the user's contacted professors
@@ -154,7 +154,7 @@ public class ProfessorPagesInteractorTest {
         };
 
         ProfessorPageInputBoundary interactor = new ProfessorPageInteractor(professorDAO, presenter, userDAO);
-        SaveProfessorInputData inputData = new SaveProfessorInputData(username, professor);
+        ProfessorPageInputData inputData = new ProfessorPageInputData(username, professor);
         interactor.saveProfessor(inputData);
     }
 
@@ -179,7 +179,7 @@ public class ProfessorPagesInteractorTest {
         };
 
         ProfessorPageInputBoundary interactor = new ProfessorPageInteractor(professorDAO, presenter, userDAO);
-        SaveProfessorInputData inputData = new SaveProfessorInputData(username, null);
+        ProfessorPageInputData inputData = new ProfessorPageInputData(username, null);
         interactor.saveProfessor(inputData);
         assertEquals(0, user.getContactedProfessors().size());
     }
