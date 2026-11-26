@@ -67,6 +67,8 @@ public class ProfessDataObject implements ProfessorDataAccessInterface {
             }
 
             return response.body().string();
+        } catch (IOException e) {
+            throw new RuntimeException("Failed to make request: ", e);
         }
     }
 
