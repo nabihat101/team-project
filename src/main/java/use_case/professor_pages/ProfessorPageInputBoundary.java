@@ -7,5 +7,5 @@ import entities.Professor;
  */
 public interface ProfessorPageInputBoundary {
     void execute(ProfessorPageInputData inputData);
-    void saveProfessor(String name, Professor professor);
+    void saveProfessor(SaveProfessorInputData inputData);
 }
