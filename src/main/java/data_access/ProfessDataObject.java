@@ -2,6 +2,7 @@ package data_access;
 import java.io.IOException;
 
 import entities.Professor;
+import entities.ProfessorFactory;
 import entities.ResearchPaper;
 import okhttp3.OkHttpClient;
 import okhttp3.Request;
@@ -120,7 +121,9 @@ public class ProfessDataObject implements ProfessorDataAccessInterface {
 
         List<ResearchPaper> publications = getPublications(id);
 
-        return new Professor(id, name, institution, researchAreas, publications);
+        ProfessorFactory professorFactory = new ProfessorFactory();
+        Professor professor = professorFactory.create(id, name, institution, researchAreas, publications);
+        return professor;
     }
 
     /**
