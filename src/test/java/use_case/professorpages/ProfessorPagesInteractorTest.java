@@ -19,6 +19,7 @@ import static org.junit.jupiter.api.Assertions.*;
 
 public class ProfessorPagesInteractorTest {
 
+    //Initializes some functions or strings to be used in tests
     private final String username = "Nab";
     private Professor createProfessor() {
         return new Professor(
@@ -40,6 +41,7 @@ public class ProfessorPagesInteractorTest {
     }
 
 
+    //Test for when professor was successfully found
     @Test
     void successProfessorFound() {
         ProfessorPageInputData inputData = new ProfessorPageInputData("123");
@@ -63,11 +65,11 @@ public class ProfessorPagesInteractorTest {
             }
         };
 
-        System.out.println(professorDAO.getProfessorById("123"));
         ProfessorPageInputBoundary interactor = new ProfessorPageInteractor(professorDAO, successPresenter, userDAO);
         interactor.execute(inputData);
     }
 
+    //Test for when professor is not found, testing that errors match
     @Test
     void failureProfessorNotFound() {
         ProfessorPageInputData inputData = new ProfessorPageInputData("123");
@@ -92,6 +94,7 @@ public class ProfessorPagesInteractorTest {
         interactor.execute(inputData);
     }
 
+    //Testing for saving contacted professor successfully by comparing the professor fields and length of list
     @Test
     void saveProfessor() {
         Professor professor = createProfessor();
@@ -129,6 +132,7 @@ public class ProfessorPagesInteractorTest {
 
     }
 
+    //Testing what happens when we save, but username not found in DAO by matching error messages
     @Test
     void saveProfessorUserNotFound() {
         Professor professor = createProfessor();
@@ -154,6 +158,7 @@ public class ProfessorPagesInteractorTest {
         interactor.saveProfessor(inputData);
     }
 
+    //Testing what happens when we save/contact a null professor by comparing error messages
     @Test
     void saveNullProfessor() {
         User user = createUser();
