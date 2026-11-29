@@ -11,6 +11,7 @@ import okhttp3.RequestBody;
 import okhttp3.Response;
 
 import org.json.JSONArray;
+import org.json.JSONException;
 import org.json.JSONObject;
 
 import java.io.IOException;
@@ -35,7 +36,7 @@ public class EmailGenerationDataAccessObject implements EmailGenerationDataAcces
             "https://api.groq.com/openai/v1/chat/completions";
     private static final MediaType JSON =
             MediaType.get("application/json; charset=utf-8");
-    private static final String DEFAULT_MODEL = "llama-3.3-70b-versatile";
+    private static final String DEFAULT_MODEL = "openai/gpt-oss-120b";
 
     /**
      * Creates the DAO using the application's login and professor data access objects.
@@ -142,15 +143,44 @@ public class EmailGenerationDataAccessObject implements EmailGenerationDataAcces
 
         try (Response response = client.newCall(request).execute()) {
             if (!response.isSuccessful()) {
-                throw new IOException(
-                        "Groq request failed with HTTP status " + response.code());
+                String errorBody = response.body() == null
+                        ? ""
+                        : response.body().string();
+                throw new IOException(formatGroqError(response.code(), errorBody));
             }
 
+            if (response.body() == null) {
+                throw new IOException("Groq returned an empty response");
+            }
             return parseEmailResponse(response.body().string());
         }
         catch (IOException exception) {
-            throw new RuntimeException("Unable to generate email", exception);
+            throw new RuntimeException(
+                    "Groq request failed: " + exception.getMessage(), exception);
         }
+    }
+
+    private String formatGroqError(int statusCode, String responseBody) {
+        String message = "HTTP " + statusCode;
+        if (responseBody == null || responseBody.isBlank()) {
+            return "Groq returned " + message;
+        }
+
+        try {
+            JSONObject error = new JSONObject(responseBody)
+                    .optJSONObject("error");
+            if (error != null) {
+                String details = error.optString("message", "").trim();
+                if (!details.isEmpty()) {
+                    return "Groq returned " + message + ": " + details;
+                }
+            }
+        }
+        catch (JSONException exception) {
+            // The status code is still useful if the server response isn't JSON.
+        }
+
+        return "Groq returned " + message;
     }
 
     private List<String> parseEmailResponse(String responseBody) {

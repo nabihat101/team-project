@@ -100,7 +100,11 @@ public class EmailGenerationInteractor implements EmailGenerationInputBoundary {
             emailPresenter.prepareSuccessView(outputData);
         }
         catch (RuntimeException exception) {
-            emailPresenter.prepareFailureView("Unable to generate email.");
+            String message = exception.getMessage();
+            if (message == null || message.isBlank()) {
+                message = "Email generation failed. Please try again.";
+            }
+            emailPresenter.prepareFailureView(message);
         }
     }
 }

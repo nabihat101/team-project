@@ -47,6 +47,7 @@ public class EmailGenerationView extends JPanel
     private final JTextField briefField = new JTextField();
     private final JTextField subjectField = new JTextField();
     private final JTextArea bodyArea = new JTextArea();
+    private final JPanel generatedEmailPanel = new JPanel();
     private final JLabel statusLabel = new JLabel(" ");
     private final JButton generateButton = new JButton("Generate Email");
     private final JButton copyButton = new JButton("Copy Email");
@@ -101,6 +102,10 @@ public class EmailGenerationView extends JPanel
         styleField(subjectField);
 
         JLabel bodyLabel = makeLabel("Email body");
+        generatedEmailPanel.setLayout(new BoxLayout(generatedEmailPanel, BoxLayout.Y_AXIS));
+        generatedEmailPanel.setBackground(new Color(0xF5F7FB));
+        generatedEmailPanel.setAlignmentX(LEFT_ALIGNMENT);
+
         bodyArea.setLineWrap(true);
         bodyArea.setWrapStyleWord(true);
         bodyArea.setFont(new Font(FONT, Font.PLAIN, 14));
@@ -111,6 +116,15 @@ public class EmailGenerationView extends JPanel
         bodyScroll.setPreferredSize(new Dimension(700, 220));
         bodyScroll.setMaximumSize(new Dimension(Integer.MAX_VALUE, 220));
         bodyScroll.setBorder(BorderFactory.createLineBorder(LIGHT_GRAY));
+
+        generatedEmailPanel.add(subjectLabel);
+        generatedEmailPanel.add(Box.createVerticalStrut(6));
+        generatedEmailPanel.add(subjectField);
+        generatedEmailPanel.add(Box.createVerticalStrut(12));
+        generatedEmailPanel.add(bodyLabel);
+        generatedEmailPanel.add(Box.createVerticalStrut(6));
+        generatedEmailPanel.add(bodyScroll);
+        generatedEmailPanel.setVisible(false);
 
         statusLabel.setForeground(GRAY);
         statusLabel.setFont(new Font(FONT, Font.PLAIN, 13));
@@ -131,13 +145,7 @@ public class EmailGenerationView extends JPanel
         content.add(Box.createVerticalStrut(6));
         content.add(briefField);
         content.add(Box.createVerticalStrut(12));
-        content.add(subjectLabel);
-        content.add(Box.createVerticalStrut(6));
-        content.add(subjectField);
-        content.add(Box.createVerticalStrut(12));
-        content.add(bodyLabel);
-        content.add(Box.createVerticalStrut(6));
-        content.add(bodyScroll);
+        content.add(generatedEmailPanel);
         content.add(Box.createVerticalStrut(10));
         content.add(statusLabel);
         content.add(Box.createVerticalStrut(10));
@@ -316,10 +324,14 @@ public class EmailGenerationView extends JPanel
                 statusLabel.setText(" ");
             }
             generateButton.setEnabled(!loading);
-            copyButton.setEnabled(!loading);
-            subjectField.setEditable(!loading);
-            bodyArea.setEditable(!loading);
+            copyButton.setEnabled(!loading
+                    && (!subject.isBlank() || !body.isBlank()));
+                generatedEmailPanel.setVisible(loading || !subject.isBlank() || !body.isBlank());
+                subjectField.setEditable(!loading);
+                bodyArea.setEditable(!loading);
             updateHistoryButtons();
+                revalidate();
+                repaint();
         };
         if (SwingUtilities.isEventDispatchThread()) {
             update.run();
