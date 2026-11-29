@@ -1,21 +1,32 @@
 package use_case.EmailGeneration;
 
 public class EmailGenerationOutputData {
-    private final String content;
+    private final String subject;
+    private final String body;
 
     /**
      *
-     * @param content the content of the generated email
+     * @param subject the generated email subject
+     * @param body the generated email body
      */
-    public EmailGenerationOutputData(String content) {
-        this.content = content;
+    public EmailGenerationOutputData(String subject, String body) {
+        this.subject = subject;
+        this.body = body;
     }
 
     /**
      *
-     * @return the content of the email
+     * @return the subject of the email
      */
-    public String getContent() {
-        return content;
+    public String getSubject() {
+        return subject;
+    }
+
+    /**
+     *
+     * @return the body of the email
+     */
+    public String getBody() {
+        return body;
     }
 }
