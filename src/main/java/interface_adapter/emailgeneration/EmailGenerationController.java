@@ -21,8 +21,9 @@ public class EmailGenerationController {
      *
      * @param userBrief the user email purpose
      */
-    public void execute(String userBrief) {
-        final EmailGenerationInputData inputData = new EmailGenerationInputData(userBrief);
+    public void execute(String professorID, String username,
+                        String userBrief) {
+        final EmailGenerationInputData inputData = new EmailGenerationInputData(professorID, username, userBrief);
         interactor.execute(inputData);
     }
 }
