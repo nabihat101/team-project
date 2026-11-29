@@ -4,8 +4,13 @@ import entities.User;
 import entities.Professor;
 
 import java.util.List;
+import java.util.logging.Level;
+import java.util.logging.Logger;
 
 public class EmailGenerationInteractor implements EmailGenerationInputBoundary {
+    private static final Logger LOGGER =
+            Logger.getLogger(EmailGenerationInteractor.class.getName());
+
     private final EmailGenerationDataAccessInterface emailDataAccessObject;
     private final EmailGenerationOutputBoundary emailPresenter;
 
@@ -100,11 +105,8 @@ public class EmailGenerationInteractor implements EmailGenerationInputBoundary {
             emailPresenter.prepareSuccessView(outputData);
         }
         catch (RuntimeException exception) {
-            String message = exception.getMessage();
-            if (message == null || message.isBlank()) {
-                message = "Email generation failed. Please try again.";
-            }
-            emailPresenter.prepareFailureView(message);
+            LOGGER.log(Level.SEVERE, "Email generation failed", exception);
+            emailPresenter.prepareFailureView("Unable to generate email.");
         }
     }
 }

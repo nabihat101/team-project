@@ -93,10 +93,12 @@ public class EmailGenerationView extends JPanel
         content.setBorder(BorderFactory.createEmptyBorder(24, 32, 24, 32));
 
         JLabel briefLabel = makeLabel("Email purpose");
-        briefField.setMaximumSize(new Dimension(Integer.MAX_VALUE, 36));
+        briefField.setMaximumSize(new Dimension(Integer.MAX_VALUE, 40));
+        briefField.setAlignmentX(LEFT_ALIGNMENT);
 
         JLabel subjectLabel = makeLabel("Subject");
-        subjectField.setMaximumSize(new Dimension(Integer.MAX_VALUE, 36));
+        subjectField.setMaximumSize(new Dimension(Integer.MAX_VALUE, 40));
+        subjectField.setAlignmentX(LEFT_ALIGNMENT);
         subjectField.setEditable(true);
         styleField(briefField);
         styleField(subjectField);
@@ -115,6 +117,7 @@ public class EmailGenerationView extends JPanel
         JScrollPane bodyScroll = new JScrollPane(bodyArea);
         bodyScroll.setPreferredSize(new Dimension(700, 220));
         bodyScroll.setMaximumSize(new Dimension(Integer.MAX_VALUE, 220));
+        bodyScroll.setAlignmentX(LEFT_ALIGNMENT);
         bodyScroll.setBorder(BorderFactory.createLineBorder(LIGHT_GRAY));
 
         generatedEmailPanel.add(subjectLabel);
@@ -124,14 +127,19 @@ public class EmailGenerationView extends JPanel
         generatedEmailPanel.add(bodyLabel);
         generatedEmailPanel.add(Box.createVerticalStrut(6));
         generatedEmailPanel.add(bodyScroll);
+        generatedEmailPanel.setMaximumSize(new Dimension(
+                Integer.MAX_VALUE, generatedEmailPanel.getPreferredSize().height));
         generatedEmailPanel.setVisible(false);
 
         statusLabel.setForeground(GRAY);
         statusLabel.setFont(new Font(FONT, Font.PLAIN, 13));
+        statusLabel.setAlignmentX(LEFT_ALIGNMENT);
+        statusLabel.setMaximumSize(new Dimension(Integer.MAX_VALUE, 20));
 
         JPanel actions = new JPanel(new FlowLayout(FlowLayout.LEFT, 8, 0));
         actions.setOpaque(false);
         actions.setMaximumSize(new Dimension(Integer.MAX_VALUE, 42));
+        actions.setAlignmentX(LEFT_ALIGNMENT);
         actions.add(generateButton);
         actions.add(copyButton);
         actions.add(undoButton);
@@ -158,6 +166,8 @@ public class EmailGenerationView extends JPanel
         label.setFont(new Font(FONT, Font.BOLD, 12));
         label.setForeground(GRAY);
         label.setAlignmentX(LEFT_ALIGNMENT);
+        label.setHorizontalAlignment(JLabel.LEFT);
+        label.setMaximumSize(new Dimension(Integer.MAX_VALUE, label.getPreferredSize().height));
         return label;
     }
 
