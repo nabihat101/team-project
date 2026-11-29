@@ -2,6 +2,7 @@ package entities;
 
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Objects;
 
 public class User {
 
@@ -82,6 +83,22 @@ public class User {
 
     public void setSavedPapers(List<ResearchPaper> savedPapers) {
         this.savedPapers = new ArrayList<>(savedPapers);
+    }
+
+    /**
+     * Adds a paper to the user's saved paper list
+     *
+     * @param paper             the paper to add
+     * @return                  whether the paper was added successfully
+     */
+    public boolean addSavedPaper(ResearchPaper paper) {
+        for (ResearchPaper savedPaper : savedPapers) {
+            if (savedPaper.getId().equals(paper.getId())) {
+                return false;
+            }
+        }
+        savedPapers.add(paper);
+        return true;
     }
 
     public void setContactedProfessors(List<ContactedProfessor> contactedProfessors) {
