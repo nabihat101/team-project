@@ -29,6 +29,10 @@ public interface UserProfileDataAccessInterface {
      */
     List<ContactedProfessor> getContactedProfessors(String username);
 
+
+    // add Javadoc comments
+     void updateSavedPapers(String username, List<ResearchPaper> researchPapers);
+
     /**
      *
      * @param username       User's username

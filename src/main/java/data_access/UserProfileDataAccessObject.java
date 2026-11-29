@@ -6,6 +6,8 @@ import entities.User;
 import org.json.JSONArray;
 import org.json.JSONObject;
 import use_case.UserProfile.UserProfileDataAccessInterface;
+import use_case.LoginUseCase.LoginDataAccessInterface;
+import use_case.RankedProfessorCase.UserDataAccessInterface;
 
 import java.io.IOException;
 import java.io.UncheckedIOException;
@@ -17,10 +19,12 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.NoSuchElementException;
 
-public class UserProfileDataAccessObject implements UserProfileDataAccessInterface {
+public class UserProfileDataAccessObject implements UserProfileDataAccessInterface,
+        LoginDataAccessInterface, UserDataAccessInterface{
 
     private final Path filePath;
     private final JSONObject document;
+    private String username;
 
     public UserProfileDataAccessObject() {
         this(Path.of("users.json"));
@@ -103,6 +107,60 @@ public class UserProfileDataAccessObject implements UserProfileDataAccessInterfa
     public List<ContactedProfessor> getContactedProfessors(String username) {
         return readContactedProfessors(
                 requireUser(username).getJSONArray("contactedProfessors"));
+    }
+
+    @Override
+    public boolean existsByUsername(String username) {
+        return findUser(username) != null;
+    }
+
+    @Override
+    public void save(User user) {
+        JSONObject profile = findUser(user.getUsername());
+        if (profile == null) {
+            profile = new JSONObject();
+            profile.put("username", user.getUsername());
+            profile.put("savedPapers", new JSONArray());
+            profile.put("contactedProfessors", new JSONArray());
+            document.getJSONArray("users").put(profile);
+        }
+        profile.put("password", user.getPassword());
+        profile.put("interests", new JSONArray(user.getInterests()));
+        profile.put("institutions", new JSONArray(user.getInstitutions()));
+        writeDocument();
+    }
+
+    @Override
+    public User get(String username) {
+        return getUser(username);
+    }
+
+    @Override
+    public void setUsername(String username) {
+        this.username = username;
+    }
+
+    @Override
+    public String getUsername() {
+        return username;
+    }
+
+
+    @Override
+    public void updateSavedPapers(String username, List<ResearchPaper> papers) {
+        final JSONArray savedPapers = new JSONArray();
+        for (ResearchPaper paper : papers) {
+            final JSONObject savedPaper = new JSONObject();
+            savedPaper.put("id", paper.getId());
+            savedPaper.put("title", paper.getTitle());
+            savedPaper.put("authors", new JSONArray(paper.getAuthors()));
+            savedPaper.put("year", paper.getYear());
+            savedPaper.put("abstractText", paper.getAbstractText());
+            savedPaper.put("url", paper.getUrl());
+            savedPapers.put(savedPaper);
+        }
+        requireUser(username).put("savedPapers", savedPapers);
+        writeDocument();
     }
 
     @Override

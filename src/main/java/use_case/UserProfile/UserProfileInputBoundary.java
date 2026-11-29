@@ -1,5 +1,7 @@
 package use_case.UserProfile;
 
+import entities.ResearchPaper;
+
 import java.util.List;
 
 public interface UserProfileInputBoundary {
@@ -13,5 +15,7 @@ public interface UserProfileInputBoundary {
                                List<String> institutions);
 
     void removeSavedPaper(String username, String paperId);
+
+    boolean savePaper(String username, ResearchPaper paper);
 
 }
