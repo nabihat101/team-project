@@ -42,9 +42,12 @@ public class ProfessorPageView extends JPanel implements ActionListener, Profess
 
     private final JPanel publicationsPanel = new JPanel();
     private ProfessorPageController professorPageController;
+    private EmailGenerationView emailGenerationView;
+    private String username = "";
 
     private final JButton homeButton = new JButton("Home");
     private final JButton profileButton = new JButton("My Profile");
+    private final JButton generateEmailButton = new JButton("Generate Email");
 
 
     /**
@@ -58,6 +61,7 @@ public class ProfessorPageView extends JPanel implements ActionListener, Profess
         this.professorPageViewModel.addListener(this);
         homeButton.addActionListener(this);
         profileButton.addActionListener(this);
+        generateEmailButton.addActionListener(this);
 
         setLayout(new BorderLayout());
         setPreferredSize(new Dimension(900, 560));
@@ -86,6 +90,8 @@ public class ProfessorPageView extends JPanel implements ActionListener, Profess
 
         navigationPanel.add(homeButton);
         navigationPanel.add(profileButton);
+        navigationPanel.add(generateEmailButton);
+        navigationPanel.setAlignmentX(LEFT_ALIGNMENT);
 
         institutionLabel.setFont(new Font(FONT, Font.PLAIN, 15));
         institutionLabel.setForeground(new Color(0xC3CCE0));
@@ -96,6 +102,8 @@ public class ProfessorPageView extends JPanel implements ActionListener, Profess
         panel.add(nameLabel);
         panel.add(Box.createVerticalStrut(8));
         panel.add(institutionLabel);
+        panel.add(Box.createVerticalStrut(12));
+        panel.add(navigationPanel);
 
         return panel;
     }
@@ -216,6 +224,10 @@ public class ProfessorPageView extends JPanel implements ActionListener, Profess
     public void stateChanged() {
         final ProfessorPageState state = professorPageViewModel.getState();
 
+        if (state.getProfessor() == null) {
+            return;
+        }
+
         nameLabel.setText(state.getProfessor().getName());
         institutionLabel.setText(state.getProfessor().getInstitution());
         researchAreasLabel.setText(String.join(", ", state.getProfessor().getResearchAreas()));
@@ -260,6 +272,55 @@ public class ProfessorPageView extends JPanel implements ActionListener, Profess
         this.professorPageController = professorPageController;
     }
 
+    /**
+     * Sets the email-generation popup shown from this professor's page.
+     *
+     * @param emailGenerationView the popup content panel
+     */
+    public void setEmailGenerationView(EmailGenerationView emailGenerationView) {
+        this.emailGenerationView = emailGenerationView;
+    }
+
+    /**
+     * Sets the currently logged-in username for email generation.
+     *
+     * @param username the logged-in username
+     */
+    public void setUsername(String username) {
+        this.username = username == null ? "" : username;
+    }
+
+    private void openEmailGeneration() {
+        if (emailGenerationView == null) {
+            errorLabel.setText("Email generation is not available.");
+            return;
+        }
+
+        final entities.Professor professor =
+                professorPageViewModel.getState().getProfessor();
+        if (professor == null || professor.getId() == null
+                || professor.getId().isBlank()) {
+            errorLabel.setText("Select a professor before generating an email.");
+            return;
+        }
+        if (username.isBlank()) {
+            errorLabel.setText("Log in before generating an email.");
+            return;
+        }
+
+        emailGenerationView.loadFor(professor.getId(), username);
+        JDialog dialog = new JDialog(
+                SwingUtilities.getWindowAncestor(this),
+                "Generate an email to " + professor.getName(),
+                Dialog.ModalityType.APPLICATION_MODAL);
+        dialog.setDefaultCloseOperation(WindowConstants.DISPOSE_ON_CLOSE);
+        dialog.setContentPane(emailGenerationView);
+        dialog.pack();
+        dialog.setMinimumSize(new Dimension(700, 560));
+        dialog.setLocationRelativeTo(this);
+        dialog.setVisible(true);
+    }
+
     @Override
     public void actionPerformed(ActionEvent evt) {
         if (evt.getSource() == homeButton) {
@@ -267,6 +328,9 @@ public class ProfessorPageView extends JPanel implements ActionListener, Profess
         }
         else if (evt.getSource() == profileButton) {
             viewManagerModel.setCurrentViewName(UserProfileViewModel.VIEW_NAME);
+        }
+        else if (evt.getSource() == generateEmailButton) {
+            openEmailGeneration();
         }
     }
 }

@@ -1,6 +1,5 @@
 package view;
 
-import interface_adapter.ViewManagerModel;
 import interface_adapter.emailgeneration.EmailGenerationController;
 import interface_adapter.emailgeneration.EmailGenerationState;
 import interface_adapter.emailgeneration.EmailGenerationViewModel;
@@ -15,25 +14,29 @@ import javax.swing.JPanel;
 import javax.swing.JScrollPane;
 import javax.swing.JTextArea;
 import javax.swing.JTextField;
-import javax.swing.SwingUtilities;
+import javax.swing.SwingWorker;
 import java.awt.BorderLayout;
 import java.awt.Color;
+import java.awt.Cursor;
 import java.awt.Dimension;
 import java.awt.FlowLayout;
 import java.awt.Font;
 import java.awt.Toolkit;
 import java.awt.datatransfer.StringSelection;
+import javax.swing.event.DocumentEvent;
+import javax.swing.event.DocumentListener;
+import javax.swing.SwingUtilities;
 
 public class EmailGenerationView extends JPanel
         implements EmailGenerationViewModelListener {
     private static final Color NAVY = new Color(0x0F1B2D);
-    private static final Color BLUE = new new Color(0x1D4ED8);
+    private static final Color BLUE = new Color(0x1D4ED8);
     private static final Color GRAY = new Color(0x5B667E);
     private static final Color LIGHT_GRAY = new Color(0xC9CFDD);
+    private static final Color ERROR_RED = new Color(0xB91C1C);
     private static final String FONT = "SansSerif";
 
     private final EmailGenerationViewModel viewModel;
-    private final ViewManagerModel viewManagerModel;
     private EmailGenerationController controller;
 
     private String professorID = "";
@@ -49,17 +52,14 @@ public class EmailGenerationView extends JPanel
     private final JButton copyButton = new JButton("Copy Email");
     private final JButton undoButton = new JButton("Undo");
     private final JButton redoButton = new JButton("Redo");
-    private final JButton backButton = new JButton("Back");
 
-    public EmailGenerationView(EmailGenerationViewModel viewModel,
-                               ViewManagerModel viewManagerModel) {
+    public EmailGenerationView(EmailGenerationViewModel viewModel) {
         this.viewModel = viewModel;
-        this.viewManagerModel = viewManagerModel;
         this.viewModel.addListener(this);
 
         setLayout(new BorderLayout());
-        setBackground(Color.WHITE);
-        setPreferredSize(new Dimension(900, 560));
+        setBackground(new Color(0xF5F7FB));
+        setPreferredSize(new Dimension(680, 520));
 
         add(makeHeader(), BorderLayout.NORTH);
         add(makeContent(), BorderLayout.CENTER);
@@ -68,9 +68,6 @@ public class EmailGenerationView extends JPanel
         copyButton.addActionListener(event -> copyEmail());
         undoButton.addActionListener(event -> undo());
         redoButton.addActionListener(event -> redo());
-        backButton.addActionListener(event ->
-                viewManagerModel.setCurrentViewName("professor page"));
-
         installEditListeners();
         stateChanged();
     }
@@ -85,17 +82,13 @@ public class EmailGenerationView extends JPanel
         title.setForeground(Color.WHITE);
         header.add(title, BorderLayout.WEST);
 
-        JPanel navigation = new JPanel(new FlowLayout(FlowLayout.RIGHT));
-        navigation.setOpaque(false);
-        navigation.add(backButton);
-        header.add(navigation, BorderLayout.EAST);
         return header;
     }
 
     private JPanel makeContent() {
         JPanel content = new JPanel();
         content.setLayout(new BoxLayout(content, BoxLayout.Y_AXIS));
-        content.setBackground(Color.WHITE);
+        content.setBackground(new Color(0xF5F7FB));
         content.setBorder(BorderFactory.createEmptyBorder(24, 32, 24, 32));
 
         JLabel briefLabel = makeLabel("Email purpose");
@@ -104,17 +97,23 @@ public class EmailGenerationView extends JPanel
         JLabel subjectLabel = makeLabel("Subject");
         subjectField.setMaximumSize(new Dimension(Integer.MAX_VALUE, 36));
         subjectField.setEditable(true);
+        styleField(briefField);
+        styleField(subjectField);
 
         JLabel bodyLabel = makeLabel("Email body");
         bodyArea.setLineWrap(true);
         bodyArea.setWrapStyleWord(true);
         bodyArea.setFont(new Font(FONT, Font.PLAIN, 14));
+        bodyArea.setForeground(NAVY);
+        bodyArea.setBorder(BorderFactory.createEmptyBorder(10, 12, 10, 12));
         bodyArea.setEditable(true);
         JScrollPane bodyScroll = new JScrollPane(bodyArea);
         bodyScroll.setPreferredSize(new Dimension(700, 220));
         bodyScroll.setMaximumSize(new Dimension(Integer.MAX_VALUE, 220));
+        bodyScroll.setBorder(BorderFactory.createLineBorder(LIGHT_GRAY));
 
         statusLabel.setForeground(GRAY);
+        statusLabel.setFont(new Font(FONT, Font.PLAIN, 13));
 
         JPanel actions = new JPanel(new FlowLayout(FlowLayout.LEFT, 8, 0));
         actions.setOpaque(false);
@@ -123,6 +122,10 @@ public class EmailGenerationView extends JPanel
         actions.add(copyButton);
         actions.add(undoButton);
         actions.add(redoButton);
+        styleButton(generateButton, true);
+        styleButton(copyButton, false);
+        styleButton(undoButton, false);
+        styleButton(redoButton, false);
 
         content.add(briefLabel);
         content.add(Box.createVerticalStrut(6));
@@ -148,6 +151,31 @@ public class EmailGenerationView extends JPanel
         label.setForeground(GRAY);
         label.setAlignmentX(LEFT_ALIGNMENT);
         return label;
+    }
+
+    private void styleField(JTextField field) {
+        field.setFont(new Font(FONT, Font.PLAIN, 14));
+        field.setForeground(NAVY);
+        field.setBorder(BorderFactory.createCompoundBorder(
+                BorderFactory.createLineBorder(LIGHT_GRAY),
+                BorderFactory.createEmptyBorder(6, 10, 6, 10)));
+    }
+
+    private void styleButton(JButton button, boolean primary) {
+        button.setFont(new Font(FONT, Font.BOLD, 13));
+        button.setFocusPainted(false);
+        button.setCursor(Cursor.getPredefinedCursor(Cursor.HAND_CURSOR));
+        if (primary) {
+            button.setBackground(BLUE);
+            button.setForeground(Color.WHITE);
+            button.setOpaque(true);
+            button.setBorderPainted(false);
+        }
+        else {
+            button.setForeground(BLUE);
+            button.setContentAreaFilled(false);
+            button.setBorderPainted(false);
+        }
     }
 
     private void installEditListeners() {
@@ -177,24 +205,48 @@ public class EmailGenerationView extends JPanel
 
     private void generate() {
         if (controller == null) {
-            statusLabel.setText("Email generation is not ready.");
+            showStatus("Email generation is not ready.", true);
             return;
         }
 
         if (professorID.isBlank() || username.isBlank()) {
-            statusLabel.setText("Professor or user information is missing.");
+            showStatus("Professor or user information is missing.", true);
+            return;
+        }
+        if (briefField.getText().isBlank()) {
+            showStatus("Please provide a purpose for the email.", true);
             return;
         }
 
         editSessionActive = false;
-        controller.execute(professorID, username, briefField.getText());
+        EmailGenerationState state = viewModel.getState();
+        state.setLoading(true);
+        state.setError(null);
+        viewModel.setState(state);
+        viewModel.notifyStateChanged();
+
+        final String requestProfessorID = professorID;
+        final String requestUsername = username;
+        final String brief = briefField.getText().trim();
+        new SwingWorker<Void, Void>() {
+            @Override
+            protected Void doInBackground() {
+                controller.execute(requestProfessorID, requestUsername, brief);
+                return null;
+            }
+
+            @Override
+            protected void done() {
+                generateButton.setEnabled(true);
+            }
+        }.execute();
     }
 
     private void copyEmail() {
         String subject = subjectField.getText().trim();
         String body = bodyArea.getText().trim();
         if (subject.isEmpty() && body.isEmpty()) {
-            statusLabel.setText("There is no email to copy.");
+            showStatus("There is no email to copy.", true);
             return;
         }
 
@@ -206,10 +258,10 @@ public class EmailGenerationView extends JPanel
             StringSelection selection = new StringSelection(text);
             Toolkit.getDefaultToolkit().getSystemClipboard()
                     .setContents(selection, selection);
-            statusLabel.setText("Email copied to clipboard.");
+            showStatus("Email copied to clipboard.", false);
         }
         catch (RuntimeException exception) {
-            statusLabel.setText("Unable to copy the email.");
+            showStatus("Unable to copy the email.", true);
         }
     }
 
@@ -231,40 +283,82 @@ public class EmailGenerationView extends JPanel
     public void loadFor(String professorID, String username) {
         this.professorID = professorID == null ? "" : professorID;
         this.username = username == null ? "" : username;
-    }
-
-    public String getViewName() {
-        return EmailGenerationViewModel.VIEW_NAME;
+        EmailGenerationState state = viewModel.getState();
+        state.setError(null);
+        state.setLoading(false);
+        viewModel.setState(state);
+        viewModel.notifyStateChanged();
     }
 
     @Override
     public void stateChanged() {
         EmailGenerationState state = viewModel.getState();
-        updatingFields = true;
-        SwingUtilities.invokeLater(() -> {
-            subjectField.setText(state.getSubject());
-            bodyArea.setText(state.getEmailContent());
-            if (state.getError() != null && !state.getError().isBlank()) {
-                statusLabel.setText(state.getError());
+        final String subject = state.getSubject();
+        final String body = state.getEmailContent();
+        final String error = state.getError();
+        final boolean loading = state.isLoading();
+        Runnable update = () -> {
+            updatingFields = true;
+            subjectField.setText(subject);
+            bodyArea.setText(body);
+            updatingFields = false;
+
+            if (error != null && !error.isBlank()) {
+                showStatus(error, true);
             }
-            else if (state.isLoading()) {
-                statusLabel.setText("Generating email...");
+            else if (loading) {
+                showStatus("Generating email...", false);
             }
-            else if (!state.getEmailContent().isBlank()) {
-                statusLabel.setText("Email ready.");
+            else if (!body.isBlank()) {
+                showStatus("Email ready.", false);
             }
             else {
                 statusLabel.setText(" ");
             }
-            generateButton.setEnabled(!state.isLoading());
-            copyButton.setEnabled(!state.isLoading());
+            generateButton.setEnabled(!loading);
+            copyButton.setEnabled(!loading);
+            subjectField.setEditable(!loading);
+            bodyArea.setEditable(!loading);
             updateHistoryButtons();
-            updatingFields = false;
-        });
+        };
+        if (SwingUtilities.isEventDispatchThread()) {
+            update.run();
+        }
+        else {
+            SwingUtilities.invokeLater(update);
+        }
+    }
+
+    private void showStatus(String message, boolean error) {
+        statusLabel.setText(message);
+        statusLabel.setForeground(error ? ERROR_RED : GRAY);
     }
 
     private void updateHistoryButtons() {
         undoButton.setEnabled(viewModel.canUndo());
         redoButton.setEnabled(viewModel.canRedo());
+    }
+
+    private static final class DraftDocumentListener implements DocumentListener {
+        private final Runnable onChange;
+
+        private DraftDocumentListener(Runnable onChange) {
+            this.onChange = onChange;
+        }
+
+        @Override
+        public void insertUpdate(DocumentEvent event) {
+            onChange.run();
+        }
+
+        @Override
+        public void removeUpdate(DocumentEvent event) {
+            onChange.run();
+        }
+
+        @Override
+        public void changedUpdate(DocumentEvent event) {
+            onChange.run();
+        }
     }
 }
