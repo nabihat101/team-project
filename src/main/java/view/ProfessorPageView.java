@@ -5,13 +5,17 @@ import interface_adapter.professor_pages.ProfessorPageController;
 import interface_adapter.professor_pages.ProfessorPageState;
 import interface_adapter.professor_pages.ProfessorPageViewModel;
 import interface_adapter.professor_pages.ProfessorPageViewModelListener;
+import interface_adapter.userprofile.UserProfileController;
 
 import javax.swing.*;
 import javax.swing.border.EmptyBorder;
 import java.awt.*;
 import java.awt.event.ActionEvent;
 import java.awt.event.ActionListener;
+import java.io.UncheckedIOException;
 import java.net.URI;
+import java.util.NoSuchElementException;
+import java.util.function.Supplier;
 
 import interface_adapter.ViewManagerModel;
 
@@ -43,7 +47,8 @@ public class ProfessorPageView extends JPanel implements ActionListener, Profess
     private final JPanel publicationsPanel = new JPanel();
     private ProfessorPageController professorPageController;
     private EmailGenerationView emailGenerationView;
-    private String username = "";
+    private UserProfileController userProfileController;
+    private Supplier<String> usernameSupplier;
 
     private final JButton homeButton = new JButton("Home");
     private final JButton profileButton = new JButton("My Profile");
@@ -212,9 +217,51 @@ public class ProfessorPageView extends JPanel implements ActionListener, Profess
         });
 
         panel.add(details, BorderLayout.CENTER);
-        panel.add(viewPaperButton, BorderLayout.EAST);
+
+        final JButton savePaperButton = new JButton("Save Paper");
+        savePaperButton.setFont(new Font(FONT, Font.BOLD, 12));
+        savePaperButton.setForeground(BLUE);
+        savePaperButton.setBackground(new Color(0xEFF4FF));
+        savePaperButton.setOpaque(true);
+        savePaperButton.setBorderPainted(false);
+        savePaperButton.setFocusPainted(false);
+        savePaperButton.setPreferredSize(new Dimension(110, 30));
+        savePaperButton.setCursor(Cursor.getPredefinedCursor(Cursor.HAND_CURSOR));
+        savePaperButton.addActionListener(evt -> savePaper(paper, savePaperButton));
+
+        final JPanel actions = new JPanel(new FlowLayout(FlowLayout.RIGHT, 5, 0));
+        actions.setBackground(Color.WHITE);
+        actions.add(viewPaperButton);
+        actions.add(savePaperButton);
+        panel.add(actions, BorderLayout.EAST);
 
         return panel;
+    }
+
+    private void savePaper(ResearchPaper paper, JButton savePaperButton) {
+        final String username = usernameSupplier == null ? null : usernameSupplier.get();
+        if (username == null || username.isBlank() || userProfileController == null) {
+            errorLabel.setText("Unable to save this paper. Please log in again.");
+            return;
+        }
+        try {
+            if (userProfileController.savePaper(username, paper)) {
+                savePaperButton.setText("Saved");
+            }
+            else {
+                savePaperButton.setText("Already saved");
+            }
+            savePaperButton.setEnabled(false);
+            errorLabel.setText(" ");
+        }
+        catch (NoSuchElementException exception) {
+            errorLabel.setText("No profile found in users.json for " + username + ".");
+            savePaperButton.setText("Save failed");
+        }
+        catch (UncheckedIOException exception) {
+            errorLabel.setText("Unable to write saved papers to users.json.");
+            savePaperButton.setText("Save failed");
+        }
     }
 
     /**
@@ -281,15 +328,6 @@ public class ProfessorPageView extends JPanel implements ActionListener, Profess
         this.emailGenerationView = emailGenerationView;
     }
 
-    /**
-     * Sets the currently logged-in username for email generation.
-     *
-     * @param username the logged-in username
-     */
-    public void setUsername(String username) {
-        this.username = username == null ? "" : username;
-    }
-
     private void openEmailGeneration() {
         if (emailGenerationView == null) {
             errorLabel.setText("Email generation is not available.");
@@ -303,7 +341,8 @@ public class ProfessorPageView extends JPanel implements ActionListener, Profess
             errorLabel.setText("Select a professor before generating an email.");
             return;
         }
-        if (username.isBlank()) {
+        final String username = usernameSupplier == null ? null : usernameSupplier.get();
+        if (username == null || username.isBlank()) {
             errorLabel.setText("Log in before generating an email.");
             return;
         }
@@ -319,6 +358,19 @@ public class ProfessorPageView extends JPanel implements ActionListener, Profess
         dialog.setMinimumSize(new Dimension(700, 560));
         dialog.setLocationRelativeTo(this);
         dialog.setVisible(true);
+    }
+
+    /**
+     * Sets the profile controller and logged-in user source used to save papers.
+     *
+     * @param userProfileController controller that persists profile data
+     * @param usernameSupplier supplies the currently logged-in username
+     */
+    public void setUserProfileController(
+            UserProfileController userProfileController,
+            Supplier<String> usernameSupplier) {
+        this.userProfileController = userProfileController;
+        this.usernameSupplier = usernameSupplier;
     }
 
     @Override

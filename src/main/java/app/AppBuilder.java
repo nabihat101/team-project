@@ -54,7 +54,8 @@ public class AppBuilder {
 
     private LoginView loginView;
     private LoginViewModel loginViewModel;
-    private LoginDataObject loginDataObject = new LoginDataObject();
+    private final UserProfileDataAccessObject userDataAccessObject =
+            new UserProfileDataAccessObject();
 
     private ProfessorPageView professorPageView;
     private ProfessorPageViewModel professorPageViewModel;
@@ -96,7 +97,7 @@ public class AppBuilder {
      */
     public AppBuilder addLoginUseCase() {
         LoginOutputBoundary loginOutputBoundary = new LoginPresenter(loginViewModel, viewManagerModel);
-        LoginInputBoundary loginInteractor = new LoginInteractor(loginDataObject, loginOutputBoundary);
+        LoginInputBoundary loginInteractor = new LoginInteractor(userDataAccessObject, loginOutputBoundary);
         LoginController loginController = new LoginController(loginInteractor);
         loginView.setLoginController(loginController);
         return this;
@@ -138,20 +139,13 @@ public class AppBuilder {
         EmailGenerationOutputBoundary presenter =
                 new EmailGenerationPresenter(emailGenerationViewModel);
         EmailGenerationDataAccessInterface dataAccess =
-                new EmailGenerationDataAccessObject(loginDataObject, professorDataAccessObject);
+                new EmailGenerationDataAccessObject(userDataAccessObject, professorDataAccessObject);
         EmailGenerationInputBoundary interactor =
                 new EmailGenerationInteractor(dataAccess, presenter);
 
         emailGenerationView.setEmailGenerationController(
                 new EmailGenerationController(interactor));
         professorPageView.setEmailGenerationView(emailGenerationView);
-
-        viewManagerModel.addListener(() -> {
-            if (ProfessorPageViewModel.VIEW_NAME.equals(
-                    viewManagerModel.getCurrentViewName())) {
-                professorPageView.setUsername(loginDataObject.getUsername());
-            }
-        });
         return this;
     }
 
@@ -173,7 +167,7 @@ public class AppBuilder {
     public AppBuilder addPaperOfTheDayUseCase() {
         PaperOfTheDayOutputBoundary presenter = new PaperOfTheDayPresenter(paperOfTheDayViewModel);
         PaperOfTheDayDataAccessInterface paperOfTheDayData =
-                new PaperOfTheDayDataObject("paper_of_the_day.json", loginDataObject);
+                new PaperOfTheDayDataObject("paper_of_the_day.json", userDataAccessObject);
         PaperSearchInterface paperSearch = new PaperSearchDataObject();
         PaperOfTheDayInputBoundary interactor =
                 new PaperOfTheDayInteractor(paperSearch, paperOfTheDayData, presenter);
@@ -182,7 +176,7 @@ public class AppBuilder {
         // when the app switches to Paper of the Day, load it for whoever is logged in
         viewManagerModel.addListener(() -> {
             if (PaperOfTheDayViewModel.VIEW_NAME.equals(viewManagerModel.getCurrentViewName())) {
-                paperOfTheDayView.loadFor(loginDataObject.getUsername());
+                paperOfTheDayView.loadFor(userDataAccessObject.getUsername());
             }
         });
 
@@ -211,7 +205,7 @@ public class AppBuilder {
         RankedProfessorDAO rankedProfDao = new RankedProfessorDAO();
         RankedProfessorOutputBoundary presenter = new RankedProfessorPresenter(rankedProfViewModel);
         RankedProfessorInputBoundary interactor =
-                new RankedProfessorInteractor(loginDataObject, rankedProfDao, presenter);
+                new RankedProfessorInteractor(userDataAccessObject, rankedProfDao, presenter);
 
         rankedProfView.setRankedProfessorController(new RankedProfessorController(interactor));
         rankedProfView.setProfessorPageController(professorPageController);
@@ -221,7 +215,7 @@ public class AppBuilder {
         // when the app switches to Ranked Professors, load it for whoever is logged in
         viewManagerModel.addListener(() -> {
             if (RankedProfessorViewModel.VIEW_NAME.equals(viewManagerModel.getCurrentViewName())) {
-                rankedProfView.loadFor(loginDataObject.getUsername());
+                rankedProfView.loadFor(userDataAccessObject.getUsername());
             }
         });
         return this;
@@ -258,15 +252,17 @@ public class AppBuilder {
      * @return this AppBuilder
      */
     public AppBuilder addUserProfileUseCase() {
-        UserProfileDataAccessInterface dataAccess = new UserProfileDataAccessObject();
         UserProfileOutputBoundary presenter = new UserProfilePresenter(userProfileViewModel);
-        UserProfileInputBoundary interactor = new UserProfileInteractor(dataAccess, presenter);
+        UserProfileInputBoundary interactor =
+                new UserProfileInteractor(userDataAccessObject, presenter);
         UserProfileController controller = new UserProfileController(interactor);
         userProfileView.setUserProfileController(controller);
+        professorPageView.setUserProfileController(
+                controller, userDataAccessObject::getUsername);
 
         viewManagerModel.addListener(() -> {
             if (UserProfileViewModel.VIEW_NAME.equals(viewManagerModel.getCurrentViewName())) {
-                String username = loginDataObject.getUsername();
+                String username = userDataAccessObject.getUsername();
                 if (username != null && !username.isBlank()) {
                     controller.execute(username);
                 }

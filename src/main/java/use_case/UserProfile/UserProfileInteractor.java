@@ -1,6 +1,7 @@
 package use_case.UserProfile;
 
 import entities.ContactedProfessor;
+import entities.ResearchPaper;
 import entities.User;
 
 import java.util.List;
@@ -53,6 +54,19 @@ public class UserProfileInteractor implements UserProfileInputBoundary {
             return;
         }
         execute(new UserProfileInputData(username));
+    }
+
+    @Override
+    public boolean savePaper(String username, ResearchPaper paper) {
+        final User user = userProfileDataAccess.getUser(username);
+        if (user == null) {
+            throw new NoSuchElementException("User not found: " + username);
+        }
+        if (!user.addSavedPaper(paper)) {
+            return false;
+        }
+        userProfileDataAccess.updateSavedPapers(username, user.getSavedPapers());
+        return true;
     }
 
     @Override
