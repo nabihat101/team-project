@@ -299,6 +299,20 @@ committed to protect API key). All API calls live in the data access layer (`dat
 - `GET /works?search=<interest>&filter=from_publication_date:<date>&sort=cited_by_count:desc`
   finds recent papers for each of the user's interests. 
 
+### **API Name:**
+Groq
+### **Documentation:**
+https://console.groq.com/docs/api-reference#chat-create
+### **Usage in program:**
+We use Groq to generate personalized cold emails for professors.
+Requests are made with OkHttp, responses are parsed with org.json, and each request is authenticated with a Groq API key read from `api_key.properties` (gitignored and never committed). 
+All API calls live in the data access layer (`data_access/`), in classes defined in the use case layer.
+
+**Cold Email**: `EmailGenerationDataAccessObject`
+- `POST /openai/v1/chat/completions` sends the selected professor's name, institution, and research areas along with the user's interests and the email brief.
+- The request uses the model `openai/gpt-oss-120b` as the default, and from `GROQ_MODEL` in `api_key.properties` if specified.
+- The response is parsed into a subject and email body, which the interactor validates before displaying it to the user.
+
 ---
 ## Design Diagrams
 All use cases follow CA, so their UML diagrams are mostly similar. Below is an example of the Ranked Professor Use Case (use case #2).
