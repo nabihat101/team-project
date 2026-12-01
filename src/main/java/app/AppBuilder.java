@@ -91,8 +91,6 @@ public class AppBuilder {
      */
     public AppBuilder() {
         cardPanel.setLayout(cardLayout);
-        userDAO = new UserProfileDataAccessObject();
-
     }
 
     /**
@@ -176,7 +174,7 @@ public class AppBuilder {
         ProfessorPageOutputBoundary professorPagePresenter = new ProfessorPagePresenter(professorPageViewModel);
         professorDataAccessObject = new ProfessDataObject();
         ProfessorPageInputBoundary professorPageInteractor =
-                new ProfessorPageInteractor(professorDataAccessObject, professorPagePresenter, userDAO);
+                new ProfessorPageInteractor(professorDataAccessObject, professorPagePresenter, userDataAccessObject);
         professorPageController = new ProfessorPageController(professorPageInteractor);
         professorPageView.setProfessorPageController(professorPageController);
 

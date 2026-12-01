@@ -74,6 +74,7 @@ public class ProfessorPageInteractor implements ProfessorPageInputBoundary{
             userDAO.saveContactedProfessor(username, contactedProfessor);
 
         } catch (RuntimeException e) {
+            e.printStackTrace();
             presenter.prepareFailView("Unable to save professor.");
         }
     }
