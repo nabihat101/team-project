@@ -393,7 +393,7 @@ public class ProfessorPageView extends JPanel implements ActionListener, Profess
         else if (evt.getSource() == contactProfButton) {
             professorPageController.saveProfessor(
                     username,
-                    professorPageViewModel.getState().getProfessor()
+                    professorPageViewModel.getState().getProfessor().getId()
             );
         }
         else if (evt.getSource() == profileButton) {

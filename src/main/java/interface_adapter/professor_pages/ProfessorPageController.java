@@ -29,10 +29,11 @@ public class ProfessorPageController {
 
     /**
      * saves professor to user's
-     * @param professor
+     * @param username
+     * @param id
      */
-    public void saveProfessor(String username, Professor professor) {
-        ProfessorPageInputData inputData = new ProfessorPageInputData(username, professor);
+    public void saveProfessor(String username, String id) {
+        ProfessorPageInputData inputData = new ProfessorPageInputData(username, id);
         interactor.saveProfessor(inputData);
     }
 

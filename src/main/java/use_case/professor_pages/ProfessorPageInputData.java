@@ -8,7 +8,6 @@ import entities.Professor;
 public class ProfessorPageInputData {
     private final String id;
     private final String username;
-    private final Professor professor;
 
     /**
      * Initializes the fields
@@ -16,12 +15,10 @@ public class ProfessorPageInputData {
      */
     public ProfessorPageInputData(String id) {
         this.id = id;
-        this.professor = null;
         this.username = null;
     }
 
-    public ProfessorPageInputData(String username, Professor professor) {
-        this.professor = professor;
+    public ProfessorPageInputData(String username, String id) {
         this.username = username;
         this.id = null;
     }
@@ -31,14 +28,6 @@ public class ProfessorPageInputData {
      */
     public String getProfessorId() {
         return id;
-    }
-
-    /**
-     * Gets professor
-     * @return Professor - entity
-     */
-    public Professor getProfessor() {
-        return this.professor;
     }
 
     /**

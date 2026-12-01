@@ -53,7 +53,7 @@ public class ProfessorPageInteractor implements ProfessorPageInputBoundary{
      * @param inputData - object
      */
     public void saveProfessor(ProfessorPageInputData inputData) {
-        Professor professor = inputData.getProfessor();
+        Professor professor = dataAccessObject.getProfessorById(inputData.getProfessorId());
         String username = inputData.getUsername();
 
         if (professor == null) {
