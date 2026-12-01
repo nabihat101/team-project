@@ -24,12 +24,15 @@ import javax.swing.JLabel;
 import javax.swing.JPanel;
 import javax.swing.JPasswordField;
 import javax.swing.JTextField;
+import interface_adapter.ViewManagerModel;
+import interface_adapter.signup.SignupViewModel;
 
 /**
  * The login screen: a navy panel on the left and the login form on the right.
  */
 public class LoginView extends JPanel implements ActionListener, LoginViewModelListener {
 
+    private final ViewManagerModel viewManagerModel;
     private static final Color NAVY = new Color(0x0F1B2D);
     private static final Color BLUE = new Color(0x1D4ED8);
     private static final Color GRAY = new Color(0x5B667E);
@@ -53,8 +56,9 @@ public class LoginView extends JPanel implements ActionListener, LoginViewModelL
      *
      * @param loginViewModel the view model that holds the screen's state
      */
-    public LoginView(LoginViewModel loginViewModel) {
+    public LoginView(LoginViewModel loginViewModel, ViewManagerModel viewManagerModel) {
         this.loginViewModel = loginViewModel;
+        this.viewManagerModel = viewManagerModel;
         this.loginViewModel.addListener(this);
 
         setLayout(new GridLayout(1, 2));
@@ -234,7 +238,8 @@ public class LoginView extends JPanel implements ActionListener, LoginViewModelL
     @Override
     public void actionPerformed(ActionEvent evt) {
         if (evt.getSource() == createAccountButton) {
-            // switch to the signup view
+            // start on the login screen
+            viewManagerModel.setCurrentViewName(SignupViewModel.VIEW_NAME);
         }
         else if (loginController != null) {
             loginController.execute(usernameField.getText(),

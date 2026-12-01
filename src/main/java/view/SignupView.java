@@ -207,7 +207,7 @@ public class SignupView extends JPanel implements ActionListener, SignupViewMode
         row.setMaximumSize(new Dimension(Integer.MAX_VALUE, 140));
         row.setAlignmentX(LEFT_ALIGNMENT);
         row.add(makeLabeled("Research areas (pick at least one)", makeScrollPane(topicsPanel)));
-        row.add(makeLabeled("Locations (optional)", makeScrollPane(locationsPanel)));
+        row.add(makeLabeled("Institutions (CA)", makeScrollPane(locationsPanel)));
         return row;
     }
 

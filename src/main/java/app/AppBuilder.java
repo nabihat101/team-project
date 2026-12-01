@@ -6,6 +6,7 @@ import data_access.ProfessDataObject;
 import data_access.RankedProfessorDAO;
 import data_access.UserProfileDataAccessObject;
 import data_access.EmailGenerationDataAccessObject;
+//import data_access.loginDataObject;
 import interface_adapter.PaperOfTheDay.PaperOfTheDayController;
 import interface_adapter.PaperOfTheDay.PaperOfTheDayPresenter;
 import interface_adapter.PaperOfTheDay.PaperOfTheDayViewModel;
@@ -26,6 +27,14 @@ import interface_adapter.userprofile.UserProfileViewModel;
 import interface_adapter.emailgeneration.EmailGenerationController;
 import interface_adapter.emailgeneration.EmailGenerationPresenter;
 import interface_adapter.emailgeneration.EmailGenerationViewModel;
+import entities.UserFactory;
+import interface_adapter.signup.SignupController;
+import interface_adapter.signup.SignupPresenter;
+import interface_adapter.signup.SignupState;
+import interface_adapter.signup.SignupViewModel;
+import use_case.signup.SignupInputBoundary;
+import use_case.signup.SignupInteractor;
+import use_case.signup.SignupOutputBoundary;
 import use_case.LoginUseCase.*;
 import use_case.PaperOfTheDayUseCase.*;
 import use_case.RankedProfessorCase.RankedProfessorInputBoundary;
@@ -67,6 +76,10 @@ public class AppBuilder {
     private PaperOfTheDayView paperOfTheDayView;
     private PaperOfTheDayViewModel paperOfTheDayViewModel;
 
+    private SignupView signupView;
+    private SignupViewModel signupViewModel;
+
+    private RankedProfessorDAO rankedProfDao;
     private RankedProfessorView rankedProfView;
     private RankedProfessorViewModel rankedProfViewModel;
 
@@ -86,7 +99,7 @@ public class AppBuilder {
      */
     public AppBuilder addLoginView() {
         loginViewModel = new LoginViewModel();
-        loginView = new LoginView(loginViewModel);
+        loginView = new LoginView(loginViewModel, viewManagerModel);
         cardPanel.add(loginView, LoginViewModel.VIEW_NAME);
         return this;
     }
@@ -112,6 +125,45 @@ public class AppBuilder {
         professorPageView = new ProfessorPageView(professorPageViewModel, viewManagerModel);
         cardPanel.add(professorPageView, ProfessorPageViewModel.VIEW_NAME);
         return this;
+    }
+
+    /**
+     * Creates the signup view.
+     * @return this AppBuilder
+     */
+    public AppBuilder addSignupView() {
+        signupViewModel = new SignupViewModel();
+        signupView = new SignupView(signupViewModel);
+        cardPanel.add(signupView, SignupViewModel.VIEW_NAME);
+        return this;
+    }
+
+    /**
+     * Creates the signup use case and connects it to the view.
+     * @return this AppBuilder
+     */
+//    public AppBuilder addSignupUseCase() {
+//        SignupOutputBoundary presenter = new SignupPresenter(signupViewModel, viewManagerModel);
+//        SignupInputBoundary interactor =
+//                new SignupInteractor(loginDataObject, presenter, new UserFactory());
+//        signupView.setSignupController(new SignupController(interactor));
+//
+//        loadSignupOptions(getRankedProfDao());
+//        return this;
+//    }
+
+    /** Puts the checkbox options in the signup state, using the same lists as the homepage. */
+    private void loadSignupOptions(RankedProfessorDAO dao) {
+        final SignupState state = signupViewModel.getState();
+        try {
+            state.setTopicOptions(dao.getTopicOptions());
+            state.setLocationOptions(dao.getLocationOptions());
+        }
+        catch (RuntimeException exception) {
+            state.setError("Couldn't load the research areas. Please restart and try again.");
+        }
+        signupViewModel.setState(state);
+        signupViewModel.notifyStateChanged();
     }
 
     /**
@@ -197,12 +249,23 @@ public class AppBuilder {
         return this;
     }
 
+    /** Creates the OpenAlex DAO the first time it is needed, then reuses it.
+     * Added to ranked professor and signup can use the same filer options,
+     * instead of recreating. */
+    private RankedProfessorDAO getRankedProfDao() {
+        if (rankedProfDao == null) {
+            rankedProfDao = new RankedProfessorDAO();
+        }
+        return rankedProfDao;
+    }
+
+
     /**
      * Creates the Ranked Professor use case and connects it to the view.
      * @return this AppBuilder
      */
     public AppBuilder addRankedProfUseCase() {
-        RankedProfessorDAO rankedProfDao = new RankedProfessorDAO();
+        RankedProfessorDAO rankedProfDao = getRankedProfDao();
         RankedProfessorOutputBoundary presenter = new RankedProfessorPresenter(rankedProfViewModel);
         RankedProfessorInputBoundary interactor =
                 new RankedProfessorInteractor(userDataAccessObject, rankedProfDao, presenter);
