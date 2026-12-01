@@ -18,16 +18,7 @@ import java.awt.event.ActionListener;
 import java.util.ArrayList;
 import java.util.List;
 
-import javax.swing.Box;
-import javax.swing.BoxLayout;
-import javax.swing.BorderFactory;
-import javax.swing.JButton;
-import javax.swing.JCheckBox;
-import javax.swing.JLabel;
-import javax.swing.JPanel;
-import javax.swing.JPasswordField;
-import javax.swing.JScrollPane;
-import javax.swing.JTextField;
+import javax.swing.*;
 
 /**
  * The signup screen: a navy panel on the left and the signup form on the right.
@@ -367,8 +358,13 @@ public class SignupView extends JPanel implements ActionListener, SignupViewMode
             repeatPasswordField.setText("");
         }
 
-        // a successful signup: clear the form for the next person
+        // a successful signup: tell them then clear up
         if (!state.getCreatedUsername().isEmpty()) {
+            JOptionPane.showMessageDialog(this,
+                    "Account created for " + state.getCreatedUsername() + ". You can log in now.",
+                    "Account created",
+                    JOptionPane.INFORMATION_MESSAGE);
+
             usernameField.setText("");
             passwordField.setText("");
             repeatPasswordField.setText("");
