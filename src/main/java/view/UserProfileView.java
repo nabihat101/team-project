@@ -12,6 +12,7 @@ import interface_adapter.userprofile.UserProfileViewModelListener;
 
 import javax.swing.BorderFactory;
 import javax.swing.JButton;
+import javax.swing.JCheckBox;
 import javax.swing.JComboBox;
 import javax.swing.JLabel;
 import javax.swing.JOptionPane;
@@ -38,8 +39,11 @@ import java.io.IOException;
 import java.net.URI;
 import java.net.URISyntaxException;
 import java.util.ArrayList;
+import java.util.Collections;
 import java.util.Comparator;
+import java.util.LinkedHashSet;
 import java.util.List;
+import java.util.Locale;
 
 public class UserProfileView extends JPanel implements UserProfileViewModelListener {
     private static final Color NAVY = new Color(0x0F1B2D);
@@ -55,6 +59,8 @@ public class UserProfileView extends JPanel implements UserProfileViewModelListe
     private final JPanel content = new JPanel();
     private final JPanel activityCards = new JPanel(new BorderLayout());
     private final JTextField activitySearchField = new JTextField();
+    private List<String> interestOptions = new ArrayList<>();
+    private List<String> institutionOptions = new ArrayList<>();
     private boolean papersSortedByTitle;
     private boolean professorsSortedByName;
     private UserProfileController userProfileController;
@@ -106,6 +112,12 @@ public class UserProfileView extends JPanel implements UserProfileViewModelListe
 
     public void setUserProfileController(UserProfileController userProfileController) {
         this.userProfileController = userProfileController;
+    }
+
+    public void setPreferenceOptions(List<String> interestOptions,
+                                     List<String> institutionOptions) {
+        this.interestOptions = new ArrayList<>(interestOptions);
+        this.institutionOptions = new ArrayList<>(institutionOptions);
     }
 
     private JPanel makeHeader() {
@@ -207,7 +219,7 @@ public class UserProfileView extends JPanel implements UserProfileViewModelListe
         identityText.add(caption);
         identity.add(identityText, BorderLayout.CENTER);
 
-        final JButton editPreferencesButton = new JButton("Edit interests");
+        final JButton editPreferencesButton = new JButton("Edit preferences");
         editPreferencesButton.setFont(new Font(FONT, Font.BOLD, 12));
         editPreferencesButton.setForeground(BLUE);
         editPreferencesButton.setBackground(Color.WHITE);
@@ -308,7 +320,8 @@ public class UserProfileView extends JPanel implements UserProfileViewModelListe
         if (state.getUser() == null) {
             return;
         }
-        final String query = activitySearchField.getText().trim().toLowerCase();
+        final String query = activitySearchField.getText().trim()
+                .toLowerCase(Locale.ROOT);
         final List<ResearchPaper> papers = state.getSavedPapers().stream()
                 .filter(paper -> matchesPaper(paper, query))
                 .collect(java.util.stream.Collectors.toList());
@@ -316,11 +329,7 @@ public class UserProfileView extends JPanel implements UserProfileViewModelListe
                 .filter(professor -> matchesProfessor(professor, query))
                 .collect(java.util.stream.Collectors.toList());
 
-        final List<ResearchPaper> sortedPapers = new ArrayList<>(papers);
-        if (papersSortedByTitle) {
-            sortedPapers.sort(Comparator.comparing(ResearchPaper::getTitle,
-                    String.CASE_INSENSITIVE_ORDER));
-        }
+        final List<ResearchPaper> sortedPapers = sortSavedPapers(papers, papersSortedByTitle);
         final List<ContactedProfessor> sortedProfessors = new ArrayList<>(professors);
         if (professorsSortedByName) {
             sortedProfessors.sort(Comparator.comparing(ContactedProfessor::getName,
@@ -369,7 +378,7 @@ public class UserProfileView extends JPanel implements UserProfileViewModelListe
         final String searchable = paper.getTitle() + " "
                 + String.join(" ", paper.getAuthors()) + " "
                 + paper.getAbstractText() + " " + paper.getYear();
-        return searchable.toLowerCase().contains(query);
+        return matchesQuery(searchable, query);
     }
 
     private boolean matchesProfessor(ContactedProfessor professor, String query) {
@@ -379,7 +388,29 @@ public class UserProfileView extends JPanel implements UserProfileViewModelListe
         final String response = professor.hasResponded() ? "responded" : "awaiting response";
         final String searchable = professor.getName() + " " + professor.getInstitution()
                 + " " + professor.getContactedOn() + " " + response;
-        return searchable.toLowerCase().contains(query);
+        return matchesQuery(searchable, query);
+    }
+
+    static boolean matchesQuery(String searchable, String query) {
+        final String normalized = searchable.toLowerCase(Locale.ROOT);
+        for (String term : query.split("\\s+")) {
+            if (!normalized.contains(term)) {
+                return false;
+            }
+        }
+        return true;
+    }
+
+    static List<ResearchPaper> sortSavedPapers(List<ResearchPaper> papers,
+                                               boolean sortByTitle) {
+        final List<ResearchPaper> sortedPapers = new ArrayList<>(papers);
+        if (sortByTitle) {
+            sortedPapers.sort(Comparator.comparing(ResearchPaper::getTitle,
+                    String.CASE_INSENSITIVE_ORDER));
+        } else {
+            Collections.reverse(sortedPapers);
+        }
+        return sortedPapers;
     }
 
     private JPanel makeSavedPapersCard(List<ResearchPaper> papers, boolean noMatches,
@@ -592,33 +623,59 @@ public class UserProfileView extends JPanel implements UserProfileViewModelListe
     }
 
     private void editPreferences(User user) {
-        final JPanel form = new JPanel(new GridLayout(0, 1, 0, 6));
-        form.add(new JLabel("Research interests (comma-separated)"));
-        final JTextField interestsField = new JTextField(String.join(", ", user.getInterests()), 30);
-        form.add(interestsField);
-        form.add(new JLabel("Preferred institutions (comma-separated)"));
-        final JTextField institutionsField = new JTextField(
-                String.join(", ", user.getInstitutions()), 30);
-        form.add(institutionsField);
+        final List<JCheckBox> interestCheckboxes = new ArrayList<>();
+        final List<JCheckBox> institutionCheckboxes = new ArrayList<>();
+        final JPanel form = new JPanel(new GridLayout(0, 1, 0, 10));
+        form.add(makePreferenceSelector("Research interests", interestOptions,
+                user.getInterests(), interestCheckboxes));
+        form.add(makePreferenceSelector("Preferred institutions", institutionOptions,
+                user.getInstitutions(), institutionCheckboxes));
         final int result = JOptionPane.showConfirmDialog(this, form,
                 "Edit profile preferences", JOptionPane.OK_CANCEL_OPTION,
                 JOptionPane.PLAIN_MESSAGE);
         if (result == JOptionPane.OK_OPTION && userProfileController != null) {
             userProfileController.updateUserPreferences(user.getUsername(),
-                    parseCommaSeparated(interestsField.getText()),
-                    parseCommaSeparated(institutionsField.getText()));
+                    getSelectedPreferences(interestCheckboxes),
+                    getSelectedPreferences(institutionCheckboxes));
         }
     }
 
-    private List<String> parseCommaSeparated(String value) {
-        final List<String> values = new ArrayList<>();
-        for (String item : value.split(",")) {
-            final String trimmed = item.trim();
-            if (!trimmed.isEmpty()) {
-                values.add(trimmed);
+    private JPanel makePreferenceSelector(String title, List<String> options,
+                                          List<String> selectedOptions,
+                                          List<JCheckBox> checkboxes) {
+        final JPanel selector = new JPanel(new BorderLayout(0, 6));
+        selector.setOpaque(false);
+        selector.add(new JLabel(title), BorderLayout.NORTH);
+
+        final JPanel choices = new JPanel();
+        choices.setLayout(new BoxLayout(choices, BoxLayout.Y_AXIS));
+        choices.setBackground(Color.WHITE);
+        final LinkedHashSet<String> allOptions = new LinkedHashSet<>(options);
+        for (String option : allOptions) {
+            final JCheckBox checkbox = new JCheckBox(option, selectedOptions.contains(option));
+            checkbox.setFont(new Font(FONT, Font.PLAIN, 12));
+            checkbox.setOpaque(false);
+            checkboxes.add(checkbox);
+            choices.add(checkbox);
+        }
+        if (allOptions.isEmpty()) {
+            choices.add(makeMetadata("No options are available right now."));
+        }
+
+        final JScrollPane scrollPane = new JScrollPane(choices);
+        scrollPane.setPreferredSize(new Dimension(360, 130));
+        selector.add(scrollPane, BorderLayout.CENTER);
+        return selector;
+    }
+
+    private List<String> getSelectedPreferences(List<JCheckBox> checkboxes) {
+        final List<String> selected = new ArrayList<>();
+        for (JCheckBox checkbox : checkboxes) {
+            if (checkbox.isSelected()) {
+                selected.add(checkbox.getText());
             }
         }
-        return values;
+        return selected;
     }
 
     private void removeSavedPaper(String username, ResearchPaper paper) {
@@ -657,3 +714,4 @@ public class UserProfileView extends JPanel implements UserProfileViewModelListe
                 "Professor", JOptionPane.INFORMATION_MESSAGE);
     }
 }
+
