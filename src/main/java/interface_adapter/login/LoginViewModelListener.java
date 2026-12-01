@@ -1,14 +1,8 @@
 package interface_adapter.login;
 
-/**
- * The interface for the Login View Model Listener
- */
-
+/** The interface for the Login View Model Listener */
 public interface LoginViewModelListener {
 
-    /**
-     * Login state was changed
-     */
-    void stateChanged();
-
+  /** Login state was changed */
+  void stateChanged();
 }
