@@ -320,6 +320,9 @@ public class AppBuilder {
                 new UserProfileInteractor(userDataAccessObject, presenter);
         UserProfileController controller = new UserProfileController(interactor);
         userProfileView.setUserProfileController(controller);
+        userProfileView.setPreferenceOptions(
+                rankedProfViewModel.getState().getTopicOptions(),
+                rankedProfViewModel.getState().getLocationOptions());
         professorPageView.setUserProfileController(
                 controller, userDataAccessObject::getUsername);
 
