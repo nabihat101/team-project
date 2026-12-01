@@ -12,10 +12,18 @@ public final class EmailMemento {
         this.body = body == null ? "" : body;
     }
 
+    /**
+     * Return the subject of the email draft in the snapshot.
+     * @return the email subject
+     */
     String getSubject() {
         return subject;
     }
 
+    /**
+     * Return the body of the email draft in the snapshot.
+     * @return the email body
+     */
     String getBody() {
         return body;
     }

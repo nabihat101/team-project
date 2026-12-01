@@ -25,6 +25,10 @@ public class EmailGenerationInteractor implements EmailGenerationInputBoundary {
         this.emailPresenter = emailPresenter;
     }
 
+    /**
+     * Execute the use case.
+     * @param emailGenerationInputData the input data
+     */
     @Override
     public void execute(EmailGenerationInputData emailGenerationInputData) {
         try {
