@@ -106,8 +106,16 @@ public class InMemoryUserProfileDataAccessObject implements UserProfileDataAcces
      * @param responded         Whether they have responded or not
      * @return null
      */
-    @Override
+
     public ContactedProfessor updateContactResponseStatus(String username, String professorName, String institution, boolean responded) {
         return null;
+    }
+
+    /**
+     * Update saved papers fake
+     * @param username
+     * @param researchPapers
+     */
+    public void updateSavedPapers(String username, List<ResearchPaper> researchPapers) {
     }
 }
