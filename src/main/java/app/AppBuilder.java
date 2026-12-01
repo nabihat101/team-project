@@ -5,6 +5,7 @@ import data_access.PaperSearchDataObject;
 import data_access.ProfessDataObject;
 import data_access.RankedProfessorDAO;
 import data_access.UserProfileDataAccessObject;
+import data_access.EmailGenerationDataAccessObject;
 import interface_adapter.PaperOfTheDay.PaperOfTheDayController;
 import interface_adapter.PaperOfTheDay.PaperOfTheDayPresenter;
 import interface_adapter.PaperOfTheDay.PaperOfTheDayViewModel;
@@ -22,12 +23,19 @@ import interface_adapter.rankedProf.RankedProfessorViewModel;
 import interface_adapter.userprofile.UserProfileController;
 import interface_adapter.userprofile.UserProfilePresenter;
 import interface_adapter.userprofile.UserProfileViewModel;
+import interface_adapter.emailgeneration.EmailGenerationController;
+import interface_adapter.emailgeneration.EmailGenerationPresenter;
+import interface_adapter.emailgeneration.EmailGenerationViewModel;
 import use_case.LoginUseCase.*;
 import use_case.PaperOfTheDayUseCase.*;
 import use_case.RankedProfessorCase.RankedProfessorInputBoundary;
 import use_case.RankedProfessorCase.RankedProfessorInteractor;
 import use_case.RankedProfessorCase.RankedProfessorOutputBoundary;
 import use_case.UserProfile.*;
+import use_case.EmailGeneration.EmailGenerationDataAccessInterface;
+import use_case.EmailGeneration.EmailGenerationInputBoundary;
+import use_case.EmailGeneration.EmailGenerationInteractor;
+import use_case.EmailGeneration.EmailGenerationOutputBoundary;
 import use_case.professor_pages.*;
 import view.*;
 
@@ -53,6 +61,8 @@ public class AppBuilder {
     private ProfessorPageViewModel professorPageViewModel;
     private ProfessorDataAccessInterface professorDataAccessObject;
     private ProfessorPageController professorPageController;
+    private EmailGenerationViewModel emailGenerationViewModel;
+    private EmailGenerationView emailGenerationView;
 
     private PaperOfTheDayView paperOfTheDayView;
     private PaperOfTheDayViewModel paperOfTheDayViewModel;
@@ -115,6 +125,27 @@ public class AppBuilder {
                 new ProfessorPageInteractor(professorDataAccessObject, professorPagePresenter);
         professorPageController = new ProfessorPageController(professorPageInteractor);
         professorPageView.setProfessorPageController(professorPageController);
+        return this;
+    }
+
+    /**
+     * Creates the email generation use case and connects it to the professor page popup.
+     * @return this AppBuilder
+     */
+    public AppBuilder addEmailGenerationUseCase() {
+        emailGenerationViewModel = new EmailGenerationViewModel();
+        emailGenerationView = new EmailGenerationView(emailGenerationViewModel);
+
+        EmailGenerationOutputBoundary presenter =
+                new EmailGenerationPresenter(emailGenerationViewModel);
+        EmailGenerationDataAccessInterface dataAccess =
+                new EmailGenerationDataAccessObject(userDataAccessObject, professorDataAccessObject);
+        EmailGenerationInputBoundary interactor =
+                new EmailGenerationInteractor(dataAccess, presenter);
+
+        emailGenerationView.setEmailGenerationController(
+                new EmailGenerationController(interactor));
+        professorPageView.setEmailGenerationView(emailGenerationView);
         return this;
     }
 

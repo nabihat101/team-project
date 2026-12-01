@@ -11,6 +11,7 @@ public class Main {
                     .addLoginUseCase()
                     .addProfessorPageView()
                     .addProfessorPageUseCase()
+                    .addEmailGenerationUseCase()
                     .addPaperOfTheDayView()
                     .addPaperOfTheDayUseCase()
                     .addRankedProfPage()
