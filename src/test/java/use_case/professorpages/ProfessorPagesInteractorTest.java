@@ -117,7 +117,7 @@ public class ProfessorPagesInteractorTest {
         };
 
         ProfessorPageInputBoundary interactor = new ProfessorPageInteractor(professorDAO, presenter, userDAO);
-        ProfessorPageInputData inputData = new ProfessorPageInputData(username, professor);
+        ProfessorPageInputData inputData = new ProfessorPageInputData(username, professor.getId());
         interactor.saveProfessor(inputData);
 
         // Check that the professor was added to the user's contacted professors
@@ -154,7 +154,7 @@ public class ProfessorPagesInteractorTest {
         };
 
         ProfessorPageInputBoundary interactor = new ProfessorPageInteractor(professorDAO, presenter, userDAO);
-        ProfessorPageInputData inputData = new ProfessorPageInputData(username, professor);
+        ProfessorPageInputData inputData = new ProfessorPageInputData(username, professor.getId());
         interactor.saveProfessor(inputData);
     }
 
