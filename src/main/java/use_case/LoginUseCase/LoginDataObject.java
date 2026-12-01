@@ -7,6 +7,7 @@ import entities.UserFactory;
 import org.json.JSONArray;
 import org.json.JSONObject;
 import use_case.RankedProfessorCase.UserDataAccessInterface;
+import use_case.signup.SignupDAInterface;
 
 import java.io.File;
 import java.io.FileWriter;
@@ -22,7 +23,7 @@ import java.util.Map;
  * Saves users (with their saved papers and contacted professors) to a JSON file
  * so accounts stick around after the app closes.
  */
-public class LoginDataObject implements LoginDataAccessInterface, UserDataAccessInterface {
+public class LoginDataObject implements LoginDataAccessInterface, UserDataAccessInterface, SignupDAInterface {
 
     private final File jsonFile = new File("users.json");
     private final Map<String, User> users = new HashMap<>();
@@ -88,8 +89,6 @@ public class LoginDataObject implements LoginDataAccessInterface, UserDataAccess
             users.put(user.getUsername(), user);
         }
 
-        System.out.println("Reading: " + jsonFile.getAbsolutePath());
-        System.out.println("Loaded users: " + users.keySet());
     }
 
 
@@ -225,10 +224,16 @@ public class LoginDataObject implements LoginDataAccessInterface, UserDataAccess
         return users.containsKey(username);
     }
 
+    @Override
+    public boolean existsByName(String username) {
+        return existsByUsername(username);
+    }
+
     /**
      * Adds the user (or updates them if they already exist) and saves.
      * @param user the user to save
      */
+    @Override
     public void save(User user) {
         users.put(user.getUsername(), user);
         writeFile();

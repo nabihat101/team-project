@@ -142,15 +142,15 @@ public class AppBuilder {
      * Creates the signup use case and connects it to the view.
      * @return this AppBuilder
      */
-//    public AppBuilder addSignupUseCase() {
-//        SignupOutputBoundary presenter = new SignupPresenter(signupViewModel, viewManagerModel);
-//        SignupInputBoundary interactor =
-//                new SignupInteractor(loginDataObject, presenter, new UserFactory());
-//        signupView.setSignupController(new SignupController(interactor));
-//
-//        loadSignupOptions(getRankedProfDao());
-//        return this;
-//    }
+    public AppBuilder addSignupUseCase() {
+        SignupOutputBoundary presenter = new SignupPresenter(signupViewModel, viewManagerModel);
+        SignupInputBoundary interactor =
+                new SignupInteractor(userDataAccessObject, presenter, new UserFactory());
+        signupView.setSignupController(new SignupController(interactor));
+
+        loadSignupOptions(getRankedProfDao());
+        return this;
+    }
 
     /** Puts the checkbox options in the signup state, using the same lists as the homepage. */
     private void loadSignupOptions(RankedProfessorDAO dao) {

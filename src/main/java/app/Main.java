@@ -10,7 +10,7 @@ public class Main {
                     .addLoginView()
                     .addLoginUseCase()
                     .addSignupView()
-//                    .addSignupUseCase()
+                    .addSignupUseCase()
                     .addProfessorPageView()
                     .addProfessorPageUseCase()
                     .addEmailGenerationUseCase()

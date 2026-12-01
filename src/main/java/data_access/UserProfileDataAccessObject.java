@@ -8,6 +8,7 @@ import org.json.JSONObject;
 import use_case.UserProfile.UserProfileDataAccessInterface;
 import use_case.LoginUseCase.LoginDataAccessInterface;
 import use_case.RankedProfessorCase.UserDataAccessInterface;
+import use_case.signup.SignupDAInterface;
 
 import java.io.IOException;
 import java.io.UncheckedIOException;
@@ -19,8 +20,8 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.NoSuchElementException;
 
-public class UserProfileDataAccessObject implements UserProfileDataAccessInterface,
-        LoginDataAccessInterface, UserDataAccessInterface{
+public class UserProfileDataAccessObject implements UserProfileDataAccessInterface, SignupDAInterface,
+        LoginDataAccessInterface, UserDataAccessInterface {
 
     private final Path filePath;
     private final JSONObject document;
@@ -255,4 +256,11 @@ public class UserProfileDataAccessObject implements UserProfileDataAccessInterfa
         }
         return result;
     }
+
+    @Override
+    public boolean existsByName(String username) {
+        return existsByUsername(username);
+    }
 }
+
+
