@@ -308,53 +308,6 @@ public class UserProfileDataAccessObject implements UserProfileDataAccessInterfa
 
         writeDocument();
     }
-
-    /**
-     * saving contacted professor to user json
-     * @param username
-     * @param professor
-     */
-    public void saveContactedProfessor(String username, ContactedProfessor professor) {
-        JSONObject user = requireUser(username);
-
-        JSONArray professors = user.getJSONArray("contactedProfessors");
-
-        for (int i = 0; i < professors.length(); i++) {
-            if (professors.getJSONObject(i).getString("id").equals(professor.getId())) {
-                return;
-            }
-        }
-
-        JSONObject newProfessor = new JSONObject();
-
-        newProfessor.put("id", professor.getId());
-        newProfessor.put("name", professor.getName());
-        newProfessor.put("institution", professor.getInstitution());
-        newProfessor.put("researchAreas", new JSONArray(professor.getResearchAreas()));
-        newProfessor.put("contactedOn", professor.getContactedOn().toString());
-        newProfessor.put("responded", professor.hasResponded());
-
-        JSONArray publications = new JSONArray();
-
-        for (ResearchPaper paper : professor.getPublications()) {
-            JSONObject publication = new JSONObject();
-
-            publication.put("id", paper.getId());
-            publication.put("title", paper.getTitle());
-            publication.put("authors", new JSONArray(paper.getAuthors()));
-            publication.put("year", paper.getYear());
-            publication.put("abstractText", paper.getAbstractText());
-            publication.put("url", paper.getUrl());
-
-            publications.put(publication);
-        }
-
-        newProfessor.put("publications", publications);
-
-        professors.put(newProfessor);
-
-        writeDocument();
-    }
 }
 
 
