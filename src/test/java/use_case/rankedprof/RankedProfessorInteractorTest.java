@@ -65,7 +65,7 @@ class RankedProfessorInteractorTest {
     }
 
     /** Returns the names of the professors in the given output data. 
-     * @param RankedProfessorOutputData data the output data to extract names from
+     * @param data data the output data to extract names from
      * @return List<String> the names of the professors in the output data
     */
     private List<String> names(RankedProfessorOutputData data) {
