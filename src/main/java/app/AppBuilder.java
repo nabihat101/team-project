@@ -113,7 +113,6 @@ public class AppBuilder {
     public AppBuilder addLoginUseCase() {
         LoginOutputBoundary loginOutputBoundary = new LoginPresenter(loginViewModel, viewManagerModel);
         LoginInputBoundary loginInteractor = new LoginInteractor(userDataAccessObject, loginOutputBoundary);
-        LoginInputBoundary loginInteractor = new LoginInteractor(loginDataObject, loginOutputBoundary);
         LoginController loginController = new LoginController(loginInteractor);
         loginView.setLoginController(loginController);
         return this;
@@ -184,7 +183,7 @@ public class AppBuilder {
         // listener so that when we get to this page, we set the username so that when someone wants to click contact prof. button, it works with username
         viewManagerModel.addListener(() -> {
             if (ProfessorPageViewModel.VIEW_NAME.equals(viewManagerModel.getCurrentViewName())) {
-                professorPageView.setUsername(loginDataObject.getUsername());
+                professorPageView.setUsername(userDataAccessObject.getUsername());
             }
         });
 
