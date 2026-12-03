@@ -47,6 +47,7 @@ public class ProfessorPagesInteractorTest {
         ProfessorPageInputData inputData = new ProfessorPageInputData("123");
 
         Professor professor = createProfessor();
+        String id = professor.getId();
         InMemoryProfessorPageDataAccess professorDAO = new InMemoryProfessorPageDataAccess();
         InMemoryUserProfileDataAccessObject userDAO = new InMemoryUserProfileDataAccessObject();
 
@@ -56,7 +57,7 @@ public class ProfessorPagesInteractorTest {
         ProfessorPageOutputBoundary successPresenter = new ProfessorPageOutputBoundary() {
             @Override
             public void prepareSuccessView(ProfessorPageOutputData outputData) {
-                assertEquals(professor, outputData.getProfessor());
+                assertEquals(id, outputData.getProfessorId());
             }
 
             @Override
@@ -103,6 +104,7 @@ public class ProfessorPagesInteractorTest {
         InMemoryUserProfileDataAccessObject userDAO = new InMemoryUserProfileDataAccessObject();
         String username = user.getUsername();
         userDAO.add(user);
+        professorDAO.add(professor);
 
         ProfessorPageOutputBoundary presenter = new ProfessorPageOutputBoundary() {
             @Override
@@ -136,10 +138,9 @@ public class ProfessorPagesInteractorTest {
     @Test
     void saveProfessorUserNotFound() {
         Professor professor = createProfessor();
-
         InMemoryProfessorPageDataAccess professorDAO = new InMemoryProfessorPageDataAccess();
-
         InMemoryUserProfileDataAccessObject userDAO = new InMemoryUserProfileDataAccessObject();
+        professorDAO.add(professor);
 
         ProfessorPageOutputBoundary presenter = new ProfessorPageOutputBoundary() {
             @Override
@@ -150,7 +151,7 @@ public class ProfessorPagesInteractorTest {
             @Override
             public void prepareFailView(String error) {
                 assertEquals("User not found.", error);
-            }
+                }
         };
 
         ProfessorPageInputBoundary interactor = new ProfessorPageInteractor(professorDAO, presenter, userDAO);

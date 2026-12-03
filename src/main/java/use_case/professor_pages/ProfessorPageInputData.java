@@ -20,7 +20,7 @@ public class ProfessorPageInputData {
 
     public ProfessorPageInputData(String username, String id) {
         this.username = username;
-        this.id = null;
+        this.id = id;
     }
     /**
      * Gets professor id
