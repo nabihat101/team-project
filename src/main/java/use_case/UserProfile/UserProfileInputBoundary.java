@@ -1,7 +1,5 @@
 package use_case.UserProfile;
 
-import entities.ResearchPaper;
-
 import java.util.List;
 
 public interface UserProfileInputBoundary {
