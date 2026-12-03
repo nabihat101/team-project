@@ -16,6 +16,6 @@ public interface UserProfileInputBoundary {
 
     void removeSavedPaper(String username, String paperId);
 
-    boolean savePaper(String username, ResearchPaper paper);
+    boolean savePaper(SavePaperInputData inputData);
 
 }
