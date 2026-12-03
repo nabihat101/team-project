@@ -1,6 +1,5 @@
 package use_case.UserProfile;
 
-import entities.ContactedProfessor;
 
 public interface UserProfileOutputBoundary {
 
@@ -10,11 +9,6 @@ public interface UserProfileOutputBoundary {
      */
     void prepareSuccessView(UserProfileOutputData outputData);
 
-    /**
-     *
-     * @param professor
-     */
-    void prepareContactResponseUpdated(ContactedProfessor professor);
 
     /**
      *

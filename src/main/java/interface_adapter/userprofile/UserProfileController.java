@@ -27,6 +27,7 @@ public class UserProfileController {
      * @param username the user whose profile should be loaded
      */
     public void execute(String username){
+
         userProfileInteractor.execute(new UserProfileInputData(username));
     }
 

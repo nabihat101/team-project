@@ -1,41 +1,18 @@
 package interface_adapter.userprofile;
 
-import entities.ContactedProfessor;
-import entities.ResearchPaper;
-import entities.User;
-
-import java.util.ArrayList;
-import java.util.List;
+import use_case.UserProfile.UserProfileOutputData;
 
 public class UserProfileState {
 
-    private User user;
-    private List<ResearchPaper> savedPapers = new ArrayList<>();
-    private List<ContactedProfessor> contactedProfessors = new ArrayList<>();
+    private UserProfileOutputData profile;
     private String error;
 
-    public User getUser(){
-        return user;
+    public UserProfileOutputData getProfile(){
+        return profile;
     }
 
-    public void setUser(User user) {
-        this.user = user;
-    }
-
-    public List<ResearchPaper> getSavedPapers() {
-        return savedPapers;
-    }
-
-    public void setSavedPapers(List<ResearchPaper> savedPapers) {
-        this.savedPapers = new ArrayList<>(savedPapers);
-    }
-
-    public List<ContactedProfessor> getContactedProfessors() {
-        return contactedProfessors;
-    }
-
-    public void setContactedProfessors(List<ContactedProfessor> contactedProfessors) {
-        this.contactedProfessors = new ArrayList<>(contactedProfessors);
+    public void setProfile(UserProfileOutputData profile){
+        this.profile = profile;
     }
 
     public String getError() {

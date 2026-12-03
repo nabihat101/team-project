@@ -1,9 +1,10 @@
 package use_case.UserProfile;
 
-import entities.ContactedProfessor;
 import entities.ResearchPaper;
 import entities.User;
+import entities.ContactedProfessor;
 
+import java.util.ArrayList;
 import java.util.List;
 import java.util.NoSuchElementException;
 
@@ -13,7 +14,7 @@ public class UserProfileInteractor implements UserProfileInputBoundary {
     private final UserProfileOutputBoundary userProfilePresenter;
 
     public UserProfileInteractor(UserProfileDataAccessInterface userProfileDataAccess,
-                                 UserProfileOutputBoundary userProfilePresenter){
+                                 UserProfileOutputBoundary userProfilePresenter) {
 
         this.userProfileDataAccess = userProfileDataAccess;
         this.userProfilePresenter = userProfilePresenter;
@@ -23,28 +24,43 @@ public class UserProfileInteractor implements UserProfileInputBoundary {
 
     @Override
     public void execute(UserProfileInputData inputData) {
-
         final User user = userProfileDataAccess.getUser(inputData.getUsername());
+
+        final List<SavedPaperOutputData> savedPapers = new ArrayList<>();
+        for (ResearchPaper paper : userProfileDataAccess.getSavedPapers(inputData.getUsername())) {
+            savedPapers.add(new SavedPaperOutputData(
+                    paper.getId(), paper.getTitle(), paper.getAuthors(), paper.getYear(),
+                    paper.getAbstractText(), paper.getUrl()));
+        }
+
+        final List<ContactedProfessorOutputData> contactedProfessors =
+                new ArrayList<>();
+        for (ContactedProfessor professor
+                : userProfileDataAccess.getContactedProfessors(inputData.getUsername())) {
+            contactedProfessors.add(new ContactedProfessorOutputData(
+                    professor.getName(), professor.getInstitution(), professor.getContactedOn(),
+                    professor.hasResponded()));
+        }
+
         userProfilePresenter.prepareSuccessView(new UserProfileOutputData(
-                user,
-                userProfileDataAccess.getSavedPapers(inputData.getUsername()),
-                userProfileDataAccess.getContactedProfessors(inputData.getUsername())));
+                user.getUsername(), user.getInterests(), user.getInstitutions(), savedPapers,
+                contactedProfessors));
     }
 
-    @Override
-    public void updateContactResponseStatus(String username, String professorName, String institution, boolean responded) {
-        try{
-            ContactedProfessor updatedProfessor = userProfileDataAccess.updateContactResponseStatus(username,
-                    professorName, institution, responded);
-            userProfilePresenter.prepareContactResponseUpdated(updatedProfessor);
 
-        } catch(NoSuchElementException exception){
-            // i dont think this should ever be reached, but just in case
+    @Override
+    // probably shouldn't ever be reached, but just in case
+    public void updateContactResponseStatus(String username, String professorName,
+                                            String institution, boolean responded) {
+        try {
+            userProfileDataAccess.updateContactResponseStatus(
+                    username, professorName, institution, responded);
+            execute(new UserProfileInputData(username));
+        } catch (NoSuchElementException exception) {
             userProfilePresenter.prepareFailureView(
                     "Unable to update this professor's response status.");
         }
     }
-
     @Override
     public void updateUserPreferences(String username, List<String> interests, List<String> institutions) {
 
@@ -57,16 +73,23 @@ public class UserProfileInteractor implements UserProfileInputBoundary {
     }
 
     @Override
-    public boolean savePaper(String username, ResearchPaper paper) {
-        final User user = userProfileDataAccess.getUser(username);
+    public boolean savePaper(SavePaperInputData inputData) {
+        final User user = userProfileDataAccess.getUser(inputData.getUsername());
         if (user == null) {
-            throw new NoSuchElementException("User not found: " + username);
+            throw new NoSuchElementException("User not found: " + inputData.getUsername());
         }
+
+        final ResearchPaper paper = new ResearchPaper(
+                inputData.getPaperId(), inputData.getTitle(), inputData.getAuthors(),
+                inputData.getYear(), inputData.getAbstractText(), inputData.getUrl());
+
         if (!user.addSavedPaper(paper)) {
             return false;
         }
-        userProfileDataAccess.updateSavedPapers(username, user.getSavedPapers());
+
+        userProfileDataAccess.updateSavedPapers(inputData.getUsername(), user.getSavedPapers());
         return true;
+
     }
 
     @Override

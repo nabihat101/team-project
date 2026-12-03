@@ -1,55 +1,44 @@
 package use_case.UserProfile;
 
-import entities.ContactedProfessor;
-import entities.ResearchPaper;
-import entities.User;
 
 import java.util.List;
 
 public class UserProfileOutputData {
 
-    private final User user;
-    private final List<ResearchPaper> savedPapers;
-    private final List<ContactedProfessor> contactedProfessors;
+    private final String username;
+    private final List<String> interests;
+    private final List<String> institutions;
+    private final List<SavedPaperOutputData> savedPapers;
+    private final List<ContactedProfessorOutputData> contactedProfessors;
 
-    /**
-     *
-     * @param user                  The user object
-     * @param savedPapers           List of the user's saved papers
-     * @param contactedProfessors   List of the professors the user has contacted
-     */
-    public UserProfileOutputData(User user, List<ResearchPaper> savedPapers,
-                                 List<ContactedProfessor> contactedProfessors){
-
-        this.user = user;
-        this.savedPapers = savedPapers;
-        this.contactedProfessors = contactedProfessors;
-
+    public UserProfileOutputData(String username, List<String> interests, List<String> institutions,
+                                 List<SavedPaperOutputData> savedPapers,
+                                 List<ContactedProfessorOutputData> contactedProfessors) {
+        this.username = username;
+        this.interests = List.copyOf(interests);
+        this.institutions = List.copyOf(institutions);
+        this.savedPapers = List.copyOf(savedPapers);
+        this.contactedProfessors = List.copyOf(contactedProfessors);
     }
 
-    /**
-     *
-     * @return the user object
-     */
-    public User getUser(){
-        return user;
+    public String getUsername() {
+        return username;
     }
 
-    /**
-     *
-     * @return the papers the user has saved
-     */
-    public List<ResearchPaper> getSavedPapers(){
+    public List<String> getInterests() {
+        return interests;
+    }
+
+    public List<String> getInstitutions() {
+        return institutions;
+    }
+
+    public List<SavedPaperOutputData> getSavedPapers() {
         return savedPapers;
     }
 
-    /**
-     *
-     * @return the professors the user has contacted
-     */
-    public List<ContactedProfessor> getContactedProfessors(){
+    public List<ContactedProfessorOutputData> getContactedProfessors() {
         return contactedProfessors;
     }
-
 
 }
