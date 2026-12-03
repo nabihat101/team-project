@@ -1,6 +1,7 @@
 package interface_adapter.userprofile;
 
 import entities.ResearchPaper;
+import use_case.UserProfile.SavePaperInputData;
 import use_case.UserProfile.UserProfileInputBoundary;
 import use_case.UserProfile.UserProfileInputData;
 
@@ -66,7 +67,9 @@ public class UserProfileController {
         userProfileInteractor.removeSavedPaper(username, paperId);
     }
 
-    public boolean savePaper(String username, ResearchPaper paper) {
-        return userProfileInteractor.savePaper(username, paper);
+    public boolean savePaper(String username, String paperId, String title, List<String> authors,
+                             int year, String abstractText, String url) {
+        return userProfileInteractor.savePaper(new SavePaperInputData(
+                username, paperId, title, authors, year, abstractText, url));
     }
 }
