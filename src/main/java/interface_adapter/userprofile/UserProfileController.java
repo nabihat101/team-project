@@ -1,6 +1,5 @@
 package interface_adapter.userprofile;
 
-import entities.ResearchPaper;
 import use_case.UserProfile.SavePaperInputData;
 import use_case.UserProfile.UserProfileInputBoundary;
 import use_case.UserProfile.UserProfileInputData;
