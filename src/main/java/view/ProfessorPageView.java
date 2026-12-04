@@ -53,9 +53,10 @@ public class ProfessorPageView extends JPanel implements ActionListener, Profess
     private final JButton homeButton = new JButton("Home");
     private final JButton profileButton = new JButton("My Profile");
     private final JButton generateEmailButton = new JButton("Generate Email");
+    private final JButton contactProfButton = new JButton("Contacted Professor");
+    private String username;
 
-
-    /**
+    /**homeButton
      * Creates the professor page and listens for view model changes.
      *
      * @param professorPageViewModel the view model holding the page's state
@@ -65,6 +66,7 @@ public class ProfessorPageView extends JPanel implements ActionListener, Profess
         this.viewManagerModel = viewManagerModel;
         this.professorPageViewModel.addListener(this);
         homeButton.addActionListener(this);
+        contactProfButton.addActionListener(this);
         profileButton.addActionListener(this);
         generateEmailButton.addActionListener(this);
 
@@ -97,6 +99,7 @@ public class ProfessorPageView extends JPanel implements ActionListener, Profess
         navigationPanel.add(profileButton);
         navigationPanel.add(generateEmailButton);
         navigationPanel.setAlignmentX(LEFT_ALIGNMENT);
+        navigationPanel.add(contactProfButton);
 
         institutionLabel.setFont(new Font(FONT, Font.PLAIN, 15));
         institutionLabel.setForeground(new Color(0xC3CCE0));
@@ -104,6 +107,7 @@ public class ProfessorPageView extends JPanel implements ActionListener, Profess
         nameLabel.setAlignmentX(LEFT_ALIGNMENT);
         institutionLabel.setAlignmentX(LEFT_ALIGNMENT);
 
+        panel.add(navigationPanel);
         panel.add(nameLabel);
         panel.add(Box.createVerticalStrut(8));
         panel.add(institutionLabel);
@@ -111,6 +115,14 @@ public class ProfessorPageView extends JPanel implements ActionListener, Profess
         panel.add(navigationPanel);
 
         return panel;
+    }
+
+    /**
+     * Sets the username so we can use it for contacted professor
+     * @param username string
+     */
+    public void setUsername(String username) {
+        this.username = username;
     }
 
     /**
@@ -174,10 +186,20 @@ public class ProfessorPageView extends JPanel implements ActionListener, Profess
     /**
      * Makes a panel displaying an individual research paper.
      *
-     * @param paper the research paper to display
+     * @param state
+     * @param i
      * @return the publication panel
      */
-    private JPanel makePublicationPanel(ResearchPaper paper) {
+    private JPanel makePublicationPanel(ProfessorPageState state, int i) {
+        ResearchPaper paper = new ResearchPaper(
+                state.getPublicationIds().get(i),
+                state.getPublicationTitles().get(i),
+                state.getPublicationAuthors().get(i),
+                state.getPublicationYears().get(i),
+                state.getPublicationAbstracts().get(i),
+                state.getPublicationUrls().get(i)
+        );
+
         final JPanel panel = new JPanel(new BorderLayout(10, 5));
         panel.setBackground(Color.WHITE);
         panel.setBorder(BorderFactory.createCompoundBorder(
@@ -271,13 +293,13 @@ public class ProfessorPageView extends JPanel implements ActionListener, Profess
     public void stateChanged() {
         final ProfessorPageState state = professorPageViewModel.getState();
 
-        if (state.getProfessor() == null) {
+        if (state.getProfessorId() == null) {
             return;
         }
 
-        nameLabel.setText(state.getProfessor().getName());
-        institutionLabel.setText(state.getProfessor().getInstitution());
-        researchAreasLabel.setText(String.join(", ", state.getProfessor().getResearchAreas()));
+        nameLabel.setText(state.getProfessorName());
+        institutionLabel.setText(state.getInstitution());
+        researchAreasLabel.setText(String.join(", ", state.getResearchAreas()));
 
         errorLabel.setText(" ");
         publicationsPanel.removeAll();
@@ -286,14 +308,14 @@ public class ProfessorPageView extends JPanel implements ActionListener, Profess
             errorLabel.setText(state.getError());
         }
 
-        if (state.getProfessor().getPublications() == null || state.getProfessor().getPublications() .isEmpty()) {
+        if (state.getPublicationTitles() == null || state.getPublicationTitles().isEmpty()) {
             publicationsMessage.setText("No publications found.");
         }
         else {
             publicationsMessage.setText(" ");
 
-            for (ResearchPaper paper : state.getProfessor().getPublications() ) {
-                publicationsPanel.add(makePublicationPanel(paper));
+            for (int i = 0; i < state.getPublicationTitles().size(); i++) {
+                publicationsPanel.add(makePublicationPanel(state, i));
             }
         }
 
@@ -334,10 +356,11 @@ public class ProfessorPageView extends JPanel implements ActionListener, Profess
             return;
         }
 
-        final entities.Professor professor =
-                professorPageViewModel.getState().getProfessor();
-        if (professor == null || professor.getId() == null
-                || professor.getId().isBlank()) {
+        final ProfessorPageState state = professorPageViewModel.getState();
+        final String professorId = state.getProfessorId();
+        final String professorName = state.getProfessorName();
+
+        if (professorId == null || professorId.isBlank()) {
             errorLabel.setText("Select a professor before generating an email.");
             return;
         }
@@ -347,10 +370,10 @@ public class ProfessorPageView extends JPanel implements ActionListener, Profess
             return;
         }
 
-        emailGenerationView.loadFor(professor.getId(), username);
+        emailGenerationView.loadFor(professorId, username);
         JDialog dialog = new JDialog(
                 SwingUtilities.getWindowAncestor(this),
-                "Generate an email to " + professor.getName(),
+                "Generate an email to " + professorName,
                 Dialog.ModalityType.APPLICATION_MODAL);
         dialog.setDefaultCloseOperation(WindowConstants.DISPOSE_ON_CLOSE);
         dialog.setContentPane(emailGenerationView);
@@ -377,6 +400,12 @@ public class ProfessorPageView extends JPanel implements ActionListener, Profess
     public void actionPerformed(ActionEvent evt) {
         if (evt.getSource() == homeButton) {
             viewManagerModel.setCurrentViewName(RankedProfessorViewModel.VIEW_NAME);
+        }
+        else if (evt.getSource() == contactProfButton) {
+            professorPageController.saveProfessor(
+                    username,
+                    professorPageViewModel.getState().getProfessorId()
+            );
         }
         else if (evt.getSource() == profileButton) {
             viewManagerModel.setCurrentViewName(UserProfileViewModel.VIEW_NAME);
