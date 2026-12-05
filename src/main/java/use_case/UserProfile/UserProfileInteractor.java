@@ -8,11 +8,18 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.NoSuchElementException;
 
+/** Implements the user profile use case by coordinating persistence and presentation. */
 public class UserProfileInteractor implements UserProfileInputBoundary {
 
     private final UserProfileDataAccessInterface userProfileDataAccess;
     private final UserProfileOutputBoundary userProfilePresenter;
 
+    /**
+     * Creates the interactor with its persistence and output boundaries.
+     *
+     * @param userProfileDataAccess gateway for loading and changing profile data
+     * @param userProfilePresenter boundary for presenting success and failure results
+     */
     public UserProfileInteractor(UserProfileDataAccessInterface userProfileDataAccess,
                                  UserProfileOutputBoundary userProfilePresenter) {
 
@@ -21,7 +28,11 @@ public class UserProfileInteractor implements UserProfileInputBoundary {
 
     }
 
-
+    /**
+     * Loads a user's profile and presents its display data.
+     *
+     * @param inputData data identifying the user to load
+     */
     @Override
     public void execute(UserProfileInputData inputData) {
         final User user = userProfileDataAccess.getUser(inputData.getUsername());
@@ -47,9 +58,15 @@ public class UserProfileInteractor implements UserProfileInputBoundary {
                 contactedProfessors));
     }
 
-
+    /**
+     * Updates a contacted professor's response status and reloads the profile.
+     *
+     * @param username user's username
+     * @param professorName professor's name
+     * @param institution professor's institution
+     * @param responded whether the professor has responded
+     */
     @Override
-    // probably shouldn't ever be reached, but just in case
     public void updateContactResponseStatus(String username, String professorName,
                                             String institution, boolean responded) {
         try {
@@ -61,10 +78,17 @@ public class UserProfileInteractor implements UserProfileInputBoundary {
                     "Unable to update this professor's response status.");
         }
     }
+
+    /**
+     * Updates profile preferences and reloads the profile, or presents a failure.
+     *
+     * @param username user's username
+     * @param interests updated research interests
+     * @param institutions updated preferred institutions
+     */
     @Override
     public void updateUserPreferences(String username, List<String> interests, List<String> institutions) {
 
-        // again, shouldn't be reached, but just in case
         if (!userProfileDataAccess.updateUserPreferences(username, interests, institutions)) {
             userProfilePresenter.prepareFailureView("Unable to update your profile.");
             return;
@@ -72,6 +96,13 @@ public class UserProfileInteractor implements UserProfileInputBoundary {
         execute(new UserProfileInputData(username));
     }
 
+    /**
+     * Saves a paper to the user's profile.
+     *
+     * @param inputData data describing the user and paper to save
+     * @return {@code true} if saved, or {@code false} if the paper was already present
+     * @throws NoSuchElementException if the user does not exist
+     */
     @Override
     public boolean savePaper(SavePaperInputData inputData) {
         final User user = userProfileDataAccess.getUser(inputData.getUsername());
@@ -91,7 +122,12 @@ public class UserProfileInteractor implements UserProfileInputBoundary {
         return true;
 
     }
-
+    /**
+     * Removes a paper from the user's profile and reloads the profile.
+     *
+     * @param username user's username
+     * @param paperId identifier of the paper to remove
+     */
     @Override
     public void removeSavedPaper(String username, String paperId) {
         if (!userProfileDataAccess.removeSavedPaper(username, paperId)) {
