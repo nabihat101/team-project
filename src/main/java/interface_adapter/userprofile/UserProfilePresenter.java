@@ -5,16 +5,26 @@ import use_case.UserProfile.UserProfileOutputData;
 import use_case.UserProfile.ContactedProfessorOutputData;
 import use_case.UserProfile.SavedPaperOutputData;
 
+/**
+ * Converts user profile use case results into view model state.
+ */
 public class UserProfilePresenter implements UserProfileOutputBoundary {
 
     private final UserProfileViewModel userProfileViewModel;
 
+    /**
+     * Creates a presenter that updates the given view model.
+     *
+     * @param userProfileViewModel view model to update
+     */
     public UserProfilePresenter(UserProfileViewModel userProfileViewModel) {
         this.userProfileViewModel = userProfileViewModel;
     }
 
     /**
-     * @param outputData
+     * Builds and publishes the state for a successfully loaded profile.
+     *
+     * @param outputData profile data produced by the use case
      */
     @Override
     public void prepareSuccessView(UserProfileOutputData outputData) {
@@ -36,7 +46,9 @@ public class UserProfilePresenter implements UserProfileOutputBoundary {
     }
 
     /**
-     * @param error
+     * Builds and publishes a state containing the failure message.
+     *
+     * @param error message describing the failure
      */
     @Override
     public void prepareFailureView(String error) {
