@@ -42,6 +42,7 @@ import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Locale;
 
+/** Swing view that displays and manages the current user's profile. */
 public class UserProfileView extends JPanel implements UserProfileViewModelListener {
     private static final Color NAVY = new Color(0x0F1B2D);
     private static final Color BLUE = new Color(0x1D4ED8);
@@ -62,6 +63,12 @@ public class UserProfileView extends JPanel implements UserProfileViewModelListe
     private boolean professorsSortedByName;
     private UserProfileController userProfileController;
 
+    /**
+     * Creates the profile view and subscribes it to profile state changes.
+     *
+     * @param userProfileViewModel source of profile display state
+     * @param viewManagerModel model used to navigate between application views
+     */
     public UserProfileView(UserProfileViewModel userProfileViewModel,
                            ViewManagerModel viewManagerModel) {
         this.userProfileViewModel = userProfileViewModel;
@@ -107,10 +114,21 @@ public class UserProfileView extends JPanel implements UserProfileViewModelListe
         });
     }
 
+    /**
+     * Sets the controller used to submit profile actions.
+     *
+     * @param userProfileController controller for profile operations
+     */
     public void setUserProfileController(UserProfileController userProfileController) {
         this.userProfileController = userProfileController;
     }
 
+    /**
+     * Sets the available research-interest and institution choices.
+     *
+     * @param interestOptions available research interests
+     * @param institutionOptions available institutions
+     */
     public void setPreferenceOptions(List<String> interestOptions,
                                      List<String> institutionOptions) {
         this.interestOptions = new ArrayList<>(interestOptions);
@@ -159,6 +177,7 @@ public class UserProfileView extends JPanel implements UserProfileViewModelListe
         return header;
     }
 
+    /** Updates the displayed profile content from the latest view model state. */
     @Override
     public void stateChanged() {
         content.removeAll();
@@ -754,4 +773,3 @@ public class UserProfileView extends JPanel implements UserProfileViewModelListe
                 "Professor", JOptionPane.INFORMATION_MESSAGE);
     }
 }
-
