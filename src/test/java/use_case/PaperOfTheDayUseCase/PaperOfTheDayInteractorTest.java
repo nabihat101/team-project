@@ -293,4 +293,30 @@ class PaperOfTheDayInteractorTest {
         PaperOfTheDayInputBoundary interactor = new PaperOfTheDayInteractor(search, paperData, failurePresenter);
         interactor.execute(inputData);
     }
+
+    @Test
+    void failureNoPapersFoundTest() {
+        PaperOfTheDayInputData inputData = new PaperOfTheDayInputData("dana");
+        InMemoryPaperOfTheDayData paperData = new InMemoryPaperOfTheDayData();
+        paperData.interests = List.of("Robotics");
+
+        // search works but finds nothing
+        FakePaperSearch search = new FakePaperSearch();
+        search.papers = List.of();
+
+        PaperOfTheDayOutputBoundary failurePresenter = new PaperOfTheDayOutputBoundary() {
+            @Override
+            public void prepareSuccessView(PaperOfTheDayOutputData outputData) {
+                fail("Use case success is unexpected.");
+            }
+
+            @Override
+            public void prepareFailView(String error) {
+                assertEquals("No unseen papers found.", error);
+            }
+        };
+
+        PaperOfTheDayInputBoundary interactor = new PaperOfTheDayInteractor(search, paperData, failurePresenter);
+        interactor.execute(inputData);
+    }
 }
