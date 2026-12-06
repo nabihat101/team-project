@@ -130,6 +130,26 @@ final class InMemoryUserProfileDataAccess implements UserProfileDataAccessInterf
     }
 
     /**
+     * Adds a contacted professor if the test user does not already have that professor.
+     *
+     * @param username the username whose contacted professors are updated
+     * @param professor the professor to add
+     * @throws NoSuchElementException if the username does not match the test user
+     */
+    @Override
+    public void saveContactedProfessor(String username, ContactedProfessor professor) {
+        if (!this.username.equals(username)) {
+            throw new NoSuchElementException("User not found: " + username);
+        }
+        for (ContactedProfessor contactedProfessor : contactedProfessors) {
+            if (contactedProfessor.getId().equals(professor.getId())) {
+                return;
+            }
+        }
+        contactedProfessors.add(professor);
+    }
+
+    /**
      * Updates a contacted professor's response status.
      *
      * @param username the username whose contacted professor is updated

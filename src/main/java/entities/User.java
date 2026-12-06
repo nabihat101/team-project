@@ -29,6 +29,7 @@ public class User {
         this.password = password;
         this.interests = List.copyOf(interests);
         this.institutions = List.copyOf(institutions);
+        this.contactedProfessors = new ArrayList<>();
 
     }
 
@@ -103,6 +104,10 @@ public class User {
 
     public void setContactedProfessors(List<ContactedProfessor> contactedProfessors) {
         this.contactedProfessors = new ArrayList<>(contactedProfessors);
+    }
+
+    public void addContactedProfessor(ContactedProfessor prof) {
+        this.contactedProfessors.add(prof);
     }
 
 
