@@ -60,7 +60,7 @@ public class AppBuilder {
     private CardLayout cardLayout = new CardLayout();
     private ViewManagerModel viewManagerModel = new ViewManagerModel();
     private ViewManager viewManager = new ViewManager(cardPanel, cardLayout, viewManagerModel);
-
+    private String username;
     private LoginView loginView;
     private LoginViewModel loginViewModel;
     private final UserProfileDataAccessObject userDataAccessObject =
@@ -85,7 +85,7 @@ public class AppBuilder {
 
     private UserProfileView userProfileView;
     private UserProfileViewModel userProfileViewModel;
-
+    private UserProfileDataAccessObject userDAO;
     /**
      * builds components of application together
      */
@@ -174,9 +174,17 @@ public class AppBuilder {
         ProfessorPageOutputBoundary professorPagePresenter = new ProfessorPagePresenter(professorPageViewModel);
         professorDataAccessObject = new ProfessDataObject();
         ProfessorPageInputBoundary professorPageInteractor =
-                new ProfessorPageInteractor(professorDataAccessObject, professorPagePresenter);
+                new ProfessorPageInteractor(professorDataAccessObject, professorPagePresenter, userDataAccessObject);
         professorPageController = new ProfessorPageController(professorPageInteractor);
         professorPageView.setProfessorPageController(professorPageController);
+
+        // listener so that when we get to this page, we set the username so that when someone wants to click contact prof. button, it works with username
+        viewManagerModel.addListener(() -> {
+            if (ProfessorPageViewModel.VIEW_NAME.equals(viewManagerModel.getCurrentViewName())) {
+                professorPageView.setUsername(userDataAccessObject.getUsername());
+            }
+        });
+
         return this;
     }
 
@@ -315,6 +323,7 @@ public class AppBuilder {
      * @return this AppBuilder
      */
     public AppBuilder addUserProfileUseCase() {
+        UserProfileDataAccessInterface dataAccess = userDAO;
         UserProfileOutputBoundary presenter = new UserProfilePresenter(userProfileViewModel);
         UserProfileInputBoundary interactor =
                 new UserProfileInteractor(userDataAccessObject, presenter);

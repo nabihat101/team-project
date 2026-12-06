@@ -21,7 +21,18 @@ public class ProfessorPagePresenter implements ProfessorPageOutputBoundary {
     public void prepareSuccessView(ProfessorPageOutputData outputData) {
         ProfessorPageState state = professorPageViewModel.getState();
 
-        state.setProfessor(outputData.getProfessor());
+        state.setProfessorId(outputData.getProfessorId());
+        state.setProfessorName(outputData.getProfessorName());
+        state.setInstitution(outputData.getProfessorInstitution());
+        state.setResearchAreas(outputData.getResearchAreas());
+
+        state.setPublicationIds(outputData.getPublicationIds());
+        state.setPublicationTitles(outputData.getPublicationTitles());
+        state.setPublicationAuthors(outputData.getPublicationAuthors());
+        state.setPublicationYears(outputData.getPublicationYear());
+        state.setPublicationAbstracts(outputData.getPublicationAbstracts());
+        state.setPublicationUrls(outputData.getPublicationUrls());
+
         state.setError(null);
 
         professorPageViewModel.setState(state);

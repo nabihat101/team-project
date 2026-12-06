@@ -22,6 +22,20 @@ public class ContactedProfessor extends Professor {
         this(id, name, institution, new ArrayList<>(), new ArrayList<>(), contactedOn, responded);
     }
 
+    public ContactedProfessor(Professor professor, LocalDate contactedOn, boolean responded) {
+        super(
+            professor.getId(),
+            professor.getName(),
+            professor.getInstitution(),
+            professor.getResearchAreas(),
+            professor.getPublications()
+        );
+
+        this.contactedOn = contactedOn;
+        this.responded = responded;
+
+    }
+
 
     /**
      *

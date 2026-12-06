@@ -61,6 +61,14 @@ public interface UserProfileDataAccessInterface {
     boolean updateUserPreferences(String username, List<String> interests, List<String> institutions);
 
     /**
+     * Saves a professor contacted by the user.
+     *
+     * @param username user's username
+     * @param professor the contacted professor to save
+     */
+    void saveContactedProfessor(String username, ContactedProfessor professor);
+
+    /**
      * Updates the response status of a professor contacted by the user.
      *
      * @param username user's username
@@ -72,4 +80,3 @@ public interface UserProfileDataAccessInterface {
     ContactedProfessor updateContactResponseStatus(String username, String professorName,
                                                     String institution, boolean responded);
 }
-
