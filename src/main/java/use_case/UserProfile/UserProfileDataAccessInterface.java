@@ -6,67 +6,77 @@ import entities.User;
 
 import java.util.List;
 
+/** Defines persistence operations required by the user profile use case. */
 public interface UserProfileDataAccessInterface {
 
     /**
+     * Retrieves a user by username.
      *
-     * @param username      User's username
-     * @return              The user with the given username
+     * @param username user's username
+     * @return the user with the given username, or {@code null} if not found
      */
     User getUser(String username);
 
     /**
+     * Retrieves the user's saved research papers.
      *
-     * @param username      User's username
-     * @return              List of the user's saved research papers
+     * @param username user's username
+     * @return the user's saved papers
      */
     List<ResearchPaper> getSavedPapers(String username);
 
     /**
+     * Retrieves the professors contacted by the user.
      *
-     * @param username      User's username
-     * @return              List of the user's contacted professors
+     * @param username user's username
+     * @return the user's contacted professors
      */
     List<ContactedProfessor> getContactedProfessors(String username);
 
-
-    // add Javadoc comments
-     void updateSavedPapers(String username, List<ResearchPaper> researchPapers);
+    /**
+     * Replaces the user's saved papers.
+     *
+     * @param username user's username
+     * @param researchPapers papers to save for the user
+     */
+    void updateSavedPapers(String username, List<ResearchPaper> researchPapers);
 
     /**
+     * Removes a paper from the user's saved papers.
      *
-     * @param username       User's username
-     * @param paperId       The ID of the paper to be removed from the saved list
-     * @return              Boolean showing whether removal was successful or not
+     * @param username user's username
+     * @param paperId identifier of the paper to remove
+     * @return {@code true} if the paper was removed
      */
     boolean removeSavedPaper(String username, String paperId);
 
     /**
+     * Updates the user's research interests and preferred institutions.
      *
-     * @param username          User's username
-     * @param interests         User's updated interests
-     * @param institutions      User's updated preferred institutions
-     * @return                  boolean of whether the update was successful or not
+     * @param username user's username
+     * @param interests updated research interests
+     * @param institutions updated preferred institutions
+     * @return {@code true} if the preferences were updated
      */
     boolean updateUserPreferences(String username, List<String> interests, List<String> institutions);
 
     /**
-     * Save contacted professor
-     * @param username
-     * @param professor
+     * Saves a professor contacted by the user.
+     *
+     * @param username user's username
+     * @param professor the contacted professor to save
      */
     void saveContactedProfessor(String username, ContactedProfessor professor);
 
     /**
+     * Updates the response status of a professor contacted by the user.
      *
-     * @param username          User's username
-     * @param professorName     Professor's name
-     * @param institution       Insitutuion of the professor
-     * @param responded         Whether they have responded or not
-     * @return                  ContactedProfessor object to represent the change in responded status
+     * @param username user's username
+     * @param professorName professor's name
+     * @param institution professor's institution
+     * @param responded whether the professor has responded
+     * @return the updated contacted professor
      */
-        ContactedProfessor updateContactResponseStatus(String username, String professorName,
-                                                        String institution, boolean responded);
+    ContactedProfessor updateContactResponseStatus(String username, String professorName,
+                                                    String institution, boolean responded);
 }
-
-

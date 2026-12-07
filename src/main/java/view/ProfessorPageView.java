@@ -267,7 +267,9 @@ public class ProfessorPageView extends JPanel implements ActionListener, Profess
             return;
         }
         try {
-            if (userProfileController.savePaper(username, paper)) {
+            if (userProfileController.savePaper(
+                    username, paper.getId(), paper.getTitle(), paper.getAuthors(),
+                    paper.getYear(), paper.getAbstractText(), paper.getUrl())) {
                 savePaperButton.setText("Saved");
             }
             else {

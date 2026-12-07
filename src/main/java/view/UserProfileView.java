@@ -1,8 +1,5 @@
 package view;
 
-import entities.ContactedProfessor;
-import entities.ResearchPaper;
-import entities.User;
 import interface_adapter.ViewManagerModel;
 import interface_adapter.rankedProf.RankedProfessorViewModel;
 import interface_adapter.userprofile.UserProfileState;
@@ -45,6 +42,7 @@ import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Locale;
 
+/** Swing view that displays and manages the current user's profile. */
 public class UserProfileView extends JPanel implements UserProfileViewModelListener {
     private static final Color NAVY = new Color(0x0F1B2D);
     private static final Color BLUE = new Color(0x1D4ED8);
@@ -65,6 +63,12 @@ public class UserProfileView extends JPanel implements UserProfileViewModelListe
     private boolean professorsSortedByName;
     private UserProfileController userProfileController;
 
+    /**
+     * Creates the profile view and subscribes it to profile state changes.
+     *
+     * @param userProfileViewModel source of profile display state
+     * @param viewManagerModel model used to navigate between application views
+     */
     public UserProfileView(UserProfileViewModel userProfileViewModel,
                            ViewManagerModel viewManagerModel) {
         this.userProfileViewModel = userProfileViewModel;
@@ -110,10 +114,21 @@ public class UserProfileView extends JPanel implements UserProfileViewModelListe
         });
     }
 
+    /**
+     * Sets the controller used to submit profile actions.
+     *
+     * @param userProfileController controller for profile operations
+     */
     public void setUserProfileController(UserProfileController userProfileController) {
         this.userProfileController = userProfileController;
     }
 
+    /**
+     * Sets the available research-interest and institution choices.
+     *
+     * @param interestOptions available research interests
+     * @param institutionOptions available institutions
+     */
     public void setPreferenceOptions(List<String> interestOptions,
                                      List<String> institutionOptions) {
         this.interestOptions = new ArrayList<>(interestOptions);
@@ -162,6 +177,7 @@ public class UserProfileView extends JPanel implements UserProfileViewModelListe
         return header;
     }
 
+    /** Updates the displayed profile content from the latest view model state. */
     @Override
     public void stateChanged() {
         content.removeAll();
@@ -170,8 +186,8 @@ public class UserProfileView extends JPanel implements UserProfileViewModelListe
             final JPanel errorCard = makeCard();
             errorCard.add(makeMetadata(state.getError()));
             content.add(errorCard);
-        } else if (state.getUser() != null) {
-            content.add(makeAccountCard(state.getUser()));
+        } else if (state.getUsername() != null) {
+            content.add(makeAccountCard(state));
             content.add(Box.createVerticalStrut(14));
             content.add(makeSummary(state));
             content.add(Box.createVerticalStrut(26));
@@ -187,7 +203,7 @@ public class UserProfileView extends JPanel implements UserProfileViewModelListe
         content.repaint();
     }
 
-    private JPanel makeAccountCard(User user) {
+    private JPanel makeAccountCard(UserProfileState state) {
         final JPanel card = makeCard();
         card.setLayout(new BorderLayout());
         card.setAlignmentX(LEFT_ALIGNMENT);
@@ -197,7 +213,7 @@ public class UserProfileView extends JPanel implements UserProfileViewModelListe
 
         final JPanel identity = new JPanel(new BorderLayout(14, 0));
         identity.setOpaque(false);
-        final JLabel avatar = new JLabel(initials(user.getUsername()), SwingConstants.CENTER);
+        final JLabel avatar = new JLabel(initials(state.getUsername()), SwingConstants.CENTER);
         avatar.setFont(new Font(FONT, Font.BOLD, 15));
         avatar.setForeground(BLUE);
         avatar.setBackground(new Color(0xE7EEFF));
@@ -208,7 +224,7 @@ public class UserProfileView extends JPanel implements UserProfileViewModelListe
         final JPanel identityText = new JPanel();
         identityText.setOpaque(false);
         identityText.setLayout(new BoxLayout(identityText, BoxLayout.Y_AXIS));
-        final JLabel name = new JLabel(user.getUsername());
+        final JLabel name = new JLabel(state.getUsername());
         name.setFont(new Font(FONT, Font.BOLD, 19));
         name.setForeground(NAVY);
         final JLabel caption = new JLabel("Researcher account · Profile preferences");
@@ -228,15 +244,15 @@ public class UserProfileView extends JPanel implements UserProfileViewModelListe
                 BorderFactory.createEmptyBorder(8, 12, 8, 12)));
         editPreferencesButton.setFocusPainted(false);
         editPreferencesButton.setCursor(Cursor.getPredefinedCursor(Cursor.HAND_CURSOR));
-        editPreferencesButton.addActionListener(event -> editPreferences(user));
+        editPreferencesButton.addActionListener(event -> editPreferences(state));
         identity.add(editPreferencesButton, BorderLayout.EAST);
 
         final JPanel details = new JPanel(new GridLayout(1, 2, 12, 0));
         details.setOpaque(false);
         details.setAlignmentX(LEFT_ALIGNMENT);
         details.setMaximumSize(new Dimension(Integer.MAX_VALUE, 72));
-        details.add(makeDetail("RESEARCH INTERESTS", formatList(user.getInterests())));
-        details.add(makeDetail("PREFERRED INSTITUTIONS", formatList(user.getInstitutions())));
+        details.add(makeDetail("RESEARCH INTERESTS", formatList(state.getInterests())));
+        details.add(makeDetail("PREFERRED INSTITUTIONS", formatList(state.getInstitutions())));
         body.add(identity);
         body.add(Box.createVerticalStrut(18));
         body.add(details);
@@ -265,12 +281,16 @@ public class UserProfileView extends JPanel implements UserProfileViewModelListe
         summary.setOpaque(false);
         summary.setAlignmentX(LEFT_ALIGNMENT);
         summary.setMaximumSize(new Dimension(Integer.MAX_VALUE, 62));
-        final long responses = state.getContactedProfessors().stream()
-                .filter(ContactedProfessor::hasResponded).count();
-        summary.add(makeSummaryTile(state.getSavedPapers().size(), "SAVED PAPERS"));
-        summary.add(makeSummaryTile(state.getContactedProfessors().size(),
+        int responses = 0;
+        for (int i = 0; i < state.getContactedProfessorCount(); i++) {
+            if (state.hasContactedProfessorResponded(i)) {
+                responses++;
+            }
+        }
+        summary.add(makeSummaryTile(state.getSavedPaperCount(), "SAVED PAPERS"));
+        summary.add(makeSummaryTile(state.getContactedProfessorCount(),
                 "PROFESSORS CONTACTED"));
-        summary.add(makeSummaryTile((int) responses, "RESPONSES RECEIVED"));
+        summary.add(makeSummaryTile(responses, "RESPONSES RECEIVED"));
         return summary;
     }
 
@@ -317,27 +337,17 @@ public class UserProfileView extends JPanel implements UserProfileViewModelListe
 
     private void renderActivityCards() {
         final UserProfileState state = userProfileViewModel.getState();
-        if (state.getUser() == null) {
+        if (state.getUsername() == null) {
             return;
         }
         final String query = activitySearchField.getText().trim()
                 .toLowerCase(Locale.ROOT);
-        final List<ResearchPaper> papers = state.getSavedPapers().stream()
-                .filter(paper -> matchesPaper(paper, query))
-                .collect(java.util.stream.Collectors.toList());
-        final List<ContactedProfessor> professors = state.getContactedProfessors().stream()
-                .filter(professor -> matchesProfessor(professor, query))
-                .collect(java.util.stream.Collectors.toList());
-
-        final List<ResearchPaper> sortedPapers = sortSavedPapers(papers, papersSortedByTitle);
-        final List<ContactedProfessor> sortedProfessors = new ArrayList<>(professors);
-        if (professorsSortedByName) {
-            sortedProfessors.sort(Comparator.comparing(ContactedProfessor::getName,
-                    String.CASE_INSENSITIVE_ORDER));
-        } else {
-            sortedProfessors.sort(Comparator.comparing(ContactedProfessor::getContactedOn)
-                    .reversed());
-        }
+        final List<Integer> papers = matchingPaperIndexes(state, query);
+        final List<Integer> professors = matchingProfessorIndexes(state, query);
+        final List<Integer> sortedPapers = sortSavedPaperIndexes(
+                state, papers, papersSortedByTitle);
+        final List<Integer> sortedProfessors = sortContactedProfessorIndexes(
+                state, professors, professorsSortedByName);
 
         final JPanel row = new JPanel(new GridBagLayout());
         row.setOpaque(false);
@@ -350,9 +360,9 @@ public class UserProfileView extends JPanel implements UserProfileViewModelListe
         savedPapersConstraints.weighty = 1;
         savedPapersConstraints.fill = GridBagConstraints.BOTH;
         savedPapersConstraints.insets = new java.awt.Insets(0, 0, 0, 9);
-        row.add(makeSavedPapersCard(sortedPapers,
-                !state.getSavedPapers().isEmpty() && papers.isEmpty() && !query.isEmpty(),
-                state.getUser().getUsername()), savedPapersConstraints);
+        row.add(makeSavedPapersCard(state, sortedPapers,
+                state.getSavedPaperCount() > 0 && papers.isEmpty() && !query.isEmpty(),
+                state.getUsername()), savedPapersConstraints);
 
         final GridBagConstraints professorsConstraints = new GridBagConstraints();
         professorsConstraints.gridx = 1;
@@ -361,33 +371,56 @@ public class UserProfileView extends JPanel implements UserProfileViewModelListe
         professorsConstraints.weighty = 1;
         professorsConstraints.fill = GridBagConstraints.BOTH;
         professorsConstraints.insets = new java.awt.Insets(0, 9, 0, 0);
-        row.add(makeContactedProfessorsCard(professors,
-                !state.getContactedProfessors().isEmpty() && professors.isEmpty()
+        row.add(makeContactedProfessorsCard(state, sortedProfessors,
+                state.getContactedProfessorCount() > 0 && professors.isEmpty()
                         && !query.isEmpty(),
-                state.getUser().getUsername(), sortedProfessors), professorsConstraints);
+                state.getUsername()), professorsConstraints);
         activityCards.removeAll();
         activityCards.add(row, BorderLayout.CENTER);
         activityCards.revalidate();
         activityCards.repaint();
     }
 
-    private boolean matchesPaper(ResearchPaper paper, String query) {
+    private List<Integer> matchingPaperIndexes(UserProfileState state, String query) {
+        final List<Integer> matches = new ArrayList<>();
+        for (int i = 0; i < state.getSavedPaperCount(); i++) {
+            if (matchesPaper(state, i, query)) {
+                matches.add(i);
+            }
+        }
+        return matches;
+    }
+
+    private boolean matchesPaper(UserProfileState state, int index, String query) {
         if (query.isEmpty()) {
             return true;
         }
-        final String searchable = paper.getTitle() + " "
-                + String.join(" ", paper.getAuthors()) + " "
-                + paper.getAbstractText() + " " + paper.getYear();
+        final String searchable = state.getSavedPaperTitle(index) + " "
+                + String.join(" ", state.getSavedPaperAuthors(index)) + " "
+                + state.getSavedPaperAbstractText(index) + " "
+                + state.getSavedPaperYear(index);
         return matchesQuery(searchable, query);
     }
 
-    private boolean matchesProfessor(ContactedProfessor professor, String query) {
+    private List<Integer> matchingProfessorIndexes(UserProfileState state, String query) {
+        final List<Integer> matches = new ArrayList<>();
+        for (int i = 0; i < state.getContactedProfessorCount(); i++) {
+            if (matchesProfessor(state, i, query)) {
+                matches.add(i);
+            }
+        }
+        return matches;
+    }
+
+    private boolean matchesProfessor(UserProfileState state, int index, String query) {
         if (query.isEmpty()) {
             return true;
         }
-        final String response = professor.hasResponded() ? "responded" : "awaiting response";
-        final String searchable = professor.getName() + " " + professor.getInstitution()
-                + " " + professor.getContactedOn() + " " + response;
+        final String response = state.hasContactedProfessorResponded(index)
+                ? "responded" : "awaiting response";
+        final String searchable = state.getContactedProfessorName(index) + " "
+                + state.getContactedProfessorInstitution(index) + " "
+                + state.getContactedProfessorContactedOn(index) + " " + response;
         return matchesQuery(searchable, query);
     }
 
@@ -401,11 +434,11 @@ public class UserProfileView extends JPanel implements UserProfileViewModelListe
         return true;
     }
 
-    static List<ResearchPaper> sortSavedPapers(List<ResearchPaper> papers,
-                                               boolean sortByTitle) {
-        final List<ResearchPaper> sortedPapers = new ArrayList<>(papers);
+    private List<Integer> sortSavedPaperIndexes(
+            UserProfileState state, List<Integer> papers, boolean sortByTitle) {
+        final List<Integer> sortedPapers = new ArrayList<>(papers);
         if (sortByTitle) {
-            sortedPapers.sort(Comparator.comparing(ResearchPaper::getTitle,
+            sortedPapers.sort(Comparator.comparing(index -> state.getSavedPaperTitle(index),
                     String.CASE_INSENSITIVE_ORDER));
         } else {
             Collections.reverse(sortedPapers);
@@ -413,7 +446,21 @@ public class UserProfileView extends JPanel implements UserProfileViewModelListe
         return sortedPapers;
     }
 
-    private JPanel makeSavedPapersCard(List<ResearchPaper> papers, boolean noMatches,
+    private List<Integer> sortContactedProfessorIndexes(
+            UserProfileState state, List<Integer> professors, boolean sortByName) {
+        final List<Integer> sortedProfessors = new ArrayList<>(professors);
+        if (sortByName) {
+            sortedProfessors.sort(Comparator.comparing(
+                    state::getContactedProfessorName, String.CASE_INSENSITIVE_ORDER));
+        } else {
+            sortedProfessors.sort(Comparator.comparing(
+                    state::getContactedProfessorContactedOn).reversed());
+        }
+        return sortedProfessors;
+    }
+
+    private JPanel makeSavedPapersCard(UserProfileState state, List<Integer> papers,
+                                       boolean noMatches,
                                        String username) {
         final JPanel card = makeCard();
         addSectionHeading(card, "Saved papers", papers.size(),
@@ -428,9 +475,11 @@ public class UserProfileView extends JPanel implements UserProfileViewModelListe
                     : "No saved papers yet. Browse professors' work to start "
                     + "building your reading list."));
         } else {
-            for (ResearchPaper paper : papers) {
-                final JButton paperButton = makeLinkButton(paper.getTitle());
-                paperButton.addActionListener(event -> openPaper(paper));
+            for (int paperIndex : papers) {
+                final String paperTitle = state.getSavedPaperTitle(paperIndex);
+                final JButton paperButton = makeLinkButton(paperTitle);
+                paperButton.addActionListener(event ->
+                        openPaper(state.getSavedPaperUrl(paperIndex)));
                 final JPanel paperRow = new JPanel(new BorderLayout(8, 0));
                 paperRow.setOpaque(false);
                 paperRow.add(paperButton, BorderLayout.CENTER);
@@ -441,12 +490,13 @@ public class UserProfileView extends JPanel implements UserProfileViewModelListe
                 removeButton.setContentAreaFilled(false);
                 removeButton.setFocusPainted(false);
                 removeButton.setCursor(Cursor.getPredefinedCursor(Cursor.HAND_CURSOR));
-                removeButton.addActionListener(event -> removeSavedPaper(username, paper));
+                removeButton.addActionListener(event -> removeSavedPaper(
+                        username, state.getSavedPaperId(paperIndex), paperTitle));
                 paperRow.add(removeButton, BorderLayout.EAST);
                 card.add(paperRow);
-                final String metadata = paper.getYear() > 0
-                        ? String.join(", ", paper.getAuthors()) + " · " + paper.getYear()
-                        : String.join(", ", paper.getAuthors());
+                final int year = state.getSavedPaperYear(paperIndex);
+                final String authors = String.join(", ", state.getSavedPaperAuthors(paperIndex));
+                final String metadata = year > 0 ? authors + " · " + year : authors;
                 card.add(makeWrappedMetadata(metadata.isBlank() ? "Research paper" : metadata));
                 card.add(Box.createVerticalStrut(12));
             }
@@ -454,28 +504,31 @@ public class UserProfileView extends JPanel implements UserProfileViewModelListe
         return card;
     }
 
-    private JPanel makeContactedProfessorsCard(List<ContactedProfessor> professors,
-                                               boolean noMatches, String username,
-                                               List<ContactedProfessor> sortedProfessors) {
+    private JPanel makeContactedProfessorsCard(
+            UserProfileState state, List<Integer> sortedProfessors,
+            boolean noMatches, String username) {
         final JPanel card = makeCard();
-        addSectionHeading(card, "Contacted professors", professors.size(),
+        addSectionHeading(card, "Contacted professors", sortedProfessors.size(),
                 new String[]{"Most recent", "Name A-Z"}, professorsSortedByName,
                 selected -> {
                     professorsSortedByName = "Name A-Z".equals(selected);
                     renderActivityCards();
                 });
-        if (professors.isEmpty()) {
+        if (sortedProfessors.isEmpty()) {
             card.add(makeEmptyMessage(noMatches
                     ? "No contacted professors match your search."
                     : "No professors marked as contacted yet. They’ll appear "
                     + "here when you reach out."));
         } else {
-            for (ContactedProfessor professor : sortedProfessors) {
-                final JButton professorButton = makeLinkButton(professor.getName());
-                professorButton.addActionListener(event -> showProfessor(professor));
+            for (int professorIndex : sortedProfessors) {
+                final String professorName = state.getContactedProfessorName(professorIndex);
+                final JButton professorButton = makeLinkButton(professorName);
+                professorButton.addActionListener(event ->
+                        showProfessor(state, professorIndex));
                 card.add(professorButton);
-                card.add(makeMetadata(professor.getInstitution()));
-                card.add(makeStatus(professor, username));
+                card.add(makeMetadata(
+                        state.getContactedProfessorInstitution(professorIndex)));
+                card.add(makeStatus(state, professorIndex, username));
                 card.add(Box.createVerticalStrut(10));
             }
         }
@@ -581,12 +634,12 @@ public class UserProfileView extends JPanel implements UserProfileViewModelListe
         return label;
     }
 
-    private JPanel makeStatus(ContactedProfessor professor, String username) {
+    private JPanel makeStatus(UserProfileState state, int professorIndex, String username) {
         final JPanel row = new JPanel();
         row.setLayout(new BoxLayout(row, BoxLayout.Y_AXIS));
         row.setOpaque(false);
         row.setAlignmentX(LEFT_ALIGNMENT);
-        final boolean responded = professor.hasResponded();
+        final boolean responded = state.hasContactedProfessorResponded(professorIndex);
         final JPanel statusRow = new JPanel(new FlowLayout(FlowLayout.LEFT, 0, 5));
         statusRow.setOpaque(false);
         final JLabel status = new JLabel(responded ? "Responded" : "Awaiting response");
@@ -597,7 +650,8 @@ public class UserProfileView extends JPanel implements UserProfileViewModelListe
         status.setBorder(BorderFactory.createEmptyBorder(3, 7, 3, 7));
         statusRow.add(status);
         statusRow.add(Box.createHorizontalStrut(8));
-        statusRow.add(makeMetadata("Contacted " + professor.getContactedOn()));
+        statusRow.add(makeMetadata(
+                "Contacted " + state.getContactedProfessorContactedOn(professorIndex)));
         final JButton responseButton = new JButton(
                 responded ? "Undo" : "Mark responded");
         responseButton.setFont(new Font(FONT, Font.PLAIN, 11));
@@ -609,7 +663,8 @@ public class UserProfileView extends JPanel implements UserProfileViewModelListe
         responseButton.addActionListener(event -> {
             if (userProfileController != null) {
                 userProfileController.updateContactResponseStatus(username,
-                        professor.getName(), professor.getInstitution(), !responded);
+                        state.getContactedProfessorName(professorIndex),
+                        state.getContactedProfessorInstitution(professorIndex), !responded);
             }
         });
         statusRow.add(Box.createHorizontalStrut(8));
@@ -622,19 +677,19 @@ public class UserProfileView extends JPanel implements UserProfileViewModelListe
         return values.isEmpty() ? "None added" : String.join(", ", values);
     }
 
-    private void editPreferences(User user) {
+    private void editPreferences(UserProfileState state) {
         final List<JCheckBox> interestCheckboxes = new ArrayList<>();
         final List<JCheckBox> institutionCheckboxes = new ArrayList<>();
         final JPanel form = new JPanel(new GridLayout(0, 1, 0, 10));
         form.add(makePreferenceSelector("Research interests", interestOptions,
-                user.getInterests(), interestCheckboxes));
+                state.getInterests(), interestCheckboxes));
         form.add(makePreferenceSelector("Preferred institutions", institutionOptions,
-                user.getInstitutions(), institutionCheckboxes));
+                state.getInstitutions(), institutionCheckboxes));
         final int result = JOptionPane.showConfirmDialog(this, form,
                 "Edit profile preferences", JOptionPane.OK_CANCEL_OPTION,
                 JOptionPane.PLAIN_MESSAGE);
         if (result == JOptionPane.OK_OPTION && userProfileController != null) {
-            userProfileController.updateUserPreferences(user.getUsername(),
+            userProfileController.updateUserPreferences(state.getUsername(),
                     getSelectedPreferences(interestCheckboxes),
                     getSelectedPreferences(institutionCheckboxes));
         }
@@ -678,17 +733,17 @@ public class UserProfileView extends JPanel implements UserProfileViewModelListe
         return selected;
     }
 
-    private void removeSavedPaper(String username, ResearchPaper paper) {
+    private void removeSavedPaper(String username, String paperId, String paperTitle) {
         final int result = JOptionPane.showConfirmDialog(this,
-                "Remove \"" + paper.getTitle() + "\" from your saved papers?",
+                "Remove \"" + paperTitle + "\" from your saved papers?",
                 "Remove saved paper", JOptionPane.YES_NO_OPTION);
         if (result == JOptionPane.YES_OPTION && userProfileController != null) {
-            userProfileController.removeSavedPaper(username, paper.getId());
+            userProfileController.removeSavedPaper(username, paperId);
         }
     }
 
-    private void openPaper(ResearchPaper paper) {
-        if (paper.getUrl() == null || paper.getUrl().isBlank()) {
+    private void openPaper(String url) {
+        if (url == null || url.isBlank()) {
             JOptionPane.showMessageDialog(this, "This paper does not have an available link.",
                     "Paper unavailable", JOptionPane.INFORMATION_MESSAGE);
             return;
@@ -700,18 +755,21 @@ public class UserProfileView extends JPanel implements UserProfileViewModelListe
             return;
         }
         try {
-            Desktop.getDesktop().browse(new URI(paper.getUrl()));
+            Desktop.getDesktop().browse(new URI(url));
         } catch (IOException | URISyntaxException exception) {
             JOptionPane.showMessageDialog(this, "Unable to open the paper link: "
                     + exception.getMessage(), "Unable to open paper", JOptionPane.ERROR_MESSAGE);
         }
     }
 
-    private void showProfessor(ContactedProfessor professor) {
-        JOptionPane.showMessageDialog(this, professor.getName() + "\n"
-                        + professor.getInstitution() + "\nContacted on " + professor.getContactedOn()
-                        + "\n" + (professor.hasResponded() ? "Responded" : "No response yet"),
+    private void showProfessor(UserProfileState state, int professorIndex) {
+        JOptionPane.showMessageDialog(this,
+                state.getContactedProfessorName(professorIndex) + "\n"
+                        + state.getContactedProfessorInstitution(professorIndex)
+                        + "\nContacted on "
+                        + state.getContactedProfessorContactedOn(professorIndex)
+                        + "\n" + (state.hasContactedProfessorResponded(professorIndex)
+                        ? "Responded" : "No response yet"),
                 "Professor", JOptionPane.INFORMATION_MESSAGE);
     }
 }
-
