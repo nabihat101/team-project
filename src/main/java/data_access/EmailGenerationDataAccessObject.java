@@ -22,7 +22,6 @@ import java.util.Properties;
 import java.util.ArrayList;
 import java.util.List;
 import use_case.LoginUseCase.LoginDataAccessInterface;
-import use_case.LoginUseCase.LoginDataObject;
 import use_case.professor_pages.ProfessorDataAccessInterface;
 
 public class EmailGenerationDataAccessObject implements EmailGenerationDataAccessInterface {
@@ -42,7 +41,7 @@ public class EmailGenerationDataAccessObject implements EmailGenerationDataAcces
      * Creates the DAO using the application's login and professor data access objects.
      */
     public EmailGenerationDataAccessObject() {
-        this(new LoginDataObject(), new ProfessDataObject());
+        this(new UserProfileDataAccessObject(), new ProfessDataObject());
     }
 
     /**
