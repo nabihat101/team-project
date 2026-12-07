@@ -2,7 +2,7 @@ package use_case.UserProfile;
 
 import java.time.LocalDate;
 
-/** Immutable output data describing a professor contacted by a user. */
+/** Output data for a professor contacted by a user. */
 public class ContactedProfessorOutputData {
 
     private final String name;
@@ -26,23 +26,40 @@ public class ContactedProfessorOutputData {
         this.responded = responded;
     }
 
-    /** Returns the professor's name. */
+    /**
+     * Returns the professor's name.
+     *
+     * @return the professor's name
+     */
     public String getName() {
         return name;
     }
 
-    /** Returns the professor's institution. */
+    /**
+     * Returns the professor's institution.
+     *
+     * @return the professor's institution
+     */
     public String getInstitution() {
         return institution;
     }
 
-    /** Returns the date the user contacted the professor. */
+    /**
+     * Returns the date the user contacted the professor.
+     *
+     * @return the date the user contacted the professor
+     */
     public LocalDate getContactedOn() {
         return contactedOn;
     }
 
-    /** Returns whether the professor has responded. */
+    /**
+     * Returns whether the professor has responded.
+     *
+     * @return true if the professor has responded
+     */
     public boolean hasResponded() {
         return responded;
     }
 }
+
