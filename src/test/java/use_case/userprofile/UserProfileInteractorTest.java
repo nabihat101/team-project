@@ -13,6 +13,7 @@ import use_case.UserProfile.UserProfileOutputBoundary;
 import use_case.UserProfile.UserProfileOutputData;
 
 import java.time.LocalDate;
+import java.util.ArrayList;
 import java.util.List;
 import java.util.NoSuchElementException;
 
@@ -95,6 +96,17 @@ class UserProfileInteractorTest {
     }
 
     @Test
+    void executeThrowsWhenUserDoesNotExist() {
+        boolean threwException = false;
+        try {
+            interactor.execute(new UserProfileInputData("unknown"));
+        } catch (NullPointerException exception) {
+            threwException = true;
+        }
+        assertTrue(threwException);
+    }
+
+    @Test
     void updateContactResponseStatusUpdatesProfessorAndPresentsRefreshedProfile() {
         interactor.updateContactResponseStatus(
                 USERNAME, PROFESSOR_NAME, PROFESSOR_INSTITUTION, true);
@@ -114,13 +126,16 @@ class UserProfileInteractorTest {
 
     @Test
     void updateUserPreferencesUpdatesAndPresentsProfile() {
+        List<String> interests = new ArrayList<>();
+        interests.add("Robotics");
+        List<String> institutions = new ArrayList<>();
+        institutions.add("University of Waterloo");
         interactor.updateUserPreferences(
-                USERNAME, List.of("Robotics"), List.of("University of Waterloo"));
+                USERNAME, interests, institutions);
 
         assertNull(presenter.error);
-        assertEquals(List.of("Robotics"), presenter.successData.getInterests());
-        assertEquals(List.of("University of Waterloo"),
-                presenter.successData.getInstitutions());
+        assertEquals(interests, presenter.successData.getInterests());
+        assertEquals(institutions, presenter.successData.getInstitutions());
     }
 
     @Test
@@ -186,3 +201,4 @@ class UserProfileInteractorTest {
         assertEquals("Unable to remove this paper.", presenter.error);
     }
 }
+
