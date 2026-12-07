@@ -255,10 +255,10 @@ The user clicks on the "My Profile" button from the home page
 ** Each use case corresponds to one user story. 
 | Team Member | MVP Use Case |
 |-------------|--------------|
-| Nabiha | Use Case #4 - Professor Page + Use Case # -- - Saving Contacted Professors|
+| Nabiha | Use Case #4 - Professor Page Use Case |
 | Yusyra | Use Case #2 - Ranked List of Professors + Use Case #1 - Signing Up/Creating Account|
 | Dana | Use Case #3 - Recommended Papers Systems + DAO for Login and Signup (read/write to JSON)|
-| Jasmine | Use Case #5 - Cold Emailing + Use Case # -- - Logout|
+| Jasmine | Use Case #5 - Cold Emailing + Checkstyle|
 | Iman | Use Case #6 - User System + Use Case # -- - Saving Contacted Professors|
 ---
 ## Entities
@@ -270,7 +270,7 @@ Instances: id, name, institution, research areas, publications
 Instances: id, title, authors, year, abstract, url
 
 ### ContactedProfessor; Subclass of Professor
-Instances: id, name, institution, ----
+Instances: id, name, institution, contactedOn (date), responded 
 ### PaperOfTheDay; Subclass of ResearchPaper: 
 Instances: ----
 
