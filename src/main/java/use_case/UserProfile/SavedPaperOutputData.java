@@ -2,7 +2,7 @@ package use_case.UserProfile;
 
 import java.util.List;
 
-/** Immutable output data describing a paper saved to a user's profile. */
+/** Output data for a paper saved to a user's profile. */
 public class SavedPaperOutputData {
 
     private final String id;
@@ -32,33 +32,59 @@ public class SavedPaperOutputData {
         this.url = url;
     }
 
-    /** Returns the paper identifier. */
+    /**
+     * Returns the paper identifier.
+     *
+     * @return the paper identifier
+     */
     public String getId() {
         return id;
     }
 
-    /** Returns the paper title. */
+    /**
+     * Returns the paper title.
+     *
+     * @return the paper title
+     */
     public String getTitle() {
         return title;
     }
 
-    /** Returns the paper authors. */
+    /**
+     * Returns the paper authors.
+     *
+     * @return the paper authors
+     */
     public List<String> getAuthors() {
         return authors;
     }
 
-    /** Returns the paper's publication year. */
+    /**
+     * Returns the paper's publication year.
+     *
+     * @return the publication year
+     */
     public int getYear() {
         return year;
     }
 
-    /** Returns the paper abstract. */
+    /**
+     * Returns the paper abstract.
+     *
+     * @return the paper abstract
+     */
     public String getAbstractText() {
         return abstractText;
     }
 
-    /** Returns the paper URL. */
+    /**
+     * Returns the paper URL.
+     *
+     * @return the paper URL
+     */
     public String getUrl() {
         return url;
     }
+}
+
 }
