@@ -1,20 +1,24 @@
 package use_case.UserProfile;
 
-/** Defines how the user profile use case presents its results. */
+import entities.ContactedProfessor;
+
 public interface UserProfileOutputBoundary {
 
     /**
-     * Presents a successfully loaded or updated profile.
      *
-     * @param outputData profile data to present
+     * @param outputData
      */
     void prepareSuccessView(UserProfileOutputData outputData);
 
+    /**
+     *
+     * @param professor
+     */
+    void prepareContactResponseUpdated(ContactedProfessor professor);
 
     /**
-     * Presents a profile operation failure.
      *
-     * @param error message describing the failure
+     * @param error
      */
     void prepareFailureView(String error);
 }

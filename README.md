@@ -270,7 +270,7 @@ Instances: id, name, institution, research areas, publications
 Instances: id, title, authors, year, abstract, url
 
 ### ContactedProfessor; Subclass of Professor
-Instances: id, name, institution, contactedOn (date), responded
+Instances: id, name, institution, contactedOn (date), responded 
 ### PaperOfTheDay; Subclass of ResearchPaper: 
 Instances: ----
 

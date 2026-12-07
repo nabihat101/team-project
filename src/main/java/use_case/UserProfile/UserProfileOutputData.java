@@ -1,59 +1,55 @@
 package use_case.UserProfile;
 
+import entities.ContactedProfessor;
+import entities.ResearchPaper;
+import entities.User;
 
 import java.util.List;
 
-/** Immutable output data containing the information shown on a user's profile. */
 public class UserProfileOutputData {
 
-    private final String username;
-    private final List<String> interests;
-    private final List<String> institutions;
-    private final List<SavedPaperOutputData> savedPapers;
-    private final List<ContactedProfessorOutputData> contactedProfessors;
+    private final User user;
+    private final List<ResearchPaper> savedPapers;
+    private final List<ContactedProfessor> contactedProfessors;
 
     /**
-     * Creates output data for a user's profile.
      *
-     * @param username profile owner's username
-     * @param interests user's research interests
-     * @param institutions user's preferred institutions
-     * @param savedPapers user's saved papers
-     * @param contactedProfessors professors contacted by the user
+     * @param user                  The user object
+     * @param savedPapers           List of the user's saved papers
+     * @param contactedProfessors   List of the professors the user has contacted
      */
-    public UserProfileOutputData(String username, List<String> interests, List<String> institutions,
-                                 List<SavedPaperOutputData> savedPapers,
-                                 List<ContactedProfessorOutputData> contactedProfessors) {
-        this.username = username;
-        this.interests = List.copyOf(interests);
-        this.institutions = List.copyOf(institutions);
-        this.savedPapers = List.copyOf(savedPapers);
-        this.contactedProfessors = List.copyOf(contactedProfessors);
+    public UserProfileOutputData(User user, List<ResearchPaper> savedPapers,
+                                 List<ContactedProfessor> contactedProfessors){
+
+        this.user = user;
+        this.savedPapers = savedPapers;
+        this.contactedProfessors = contactedProfessors;
+
     }
 
-    /** Returns the profile owner's username. */
-    public String getUsername() {
-        return username;
+    /**
+     *
+     * @return the user object
+     */
+    public User getUser(){
+        return user;
     }
 
-    /** Returns the user's research interests. */
-    public List<String> getInterests() {
-        return interests;
-    }
-
-    /** Returns the user's preferred institutions. */
-    public List<String> getInstitutions() {
-        return institutions;
-    }
-
-    /** Returns the user's saved papers. */
-    public List<SavedPaperOutputData> getSavedPapers() {
+    /**
+     *
+     * @return the papers the user has saved
+     */
+    public List<ResearchPaper> getSavedPapers(){
         return savedPapers;
     }
 
-    /** Returns the professors contacted by the user. */
-    public List<ContactedProfessorOutputData> getContactedProfessors() {
+    /**
+     *
+     * @return the professors the user has contacted
+     */
+    public List<ContactedProfessor> getContactedProfessors(){
         return contactedProfessors;
     }
+
 
 }
