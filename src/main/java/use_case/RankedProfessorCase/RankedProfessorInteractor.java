@@ -8,7 +8,7 @@ import java.util.List;
 /** Selects and ranks professors based on the user's topics and locations. */
 public class RankedProfessorInteractor implements RankedProfessorInputBoundary {
   /**
-   * TENTATIVE STEPS FOR RANKED PROFESSOR USE CASE 1) Loads User's Profile through DAO 2) Use
+   * STEPS FOR RANKED PROFESSOR USE CASE 1) Loads User's Profile through DAO 2) Use
    * profiles interests 3) match interests with professor 4) if none, call preparefailview 5) rank
    * the matches 6) call prepareSuccessView
    */
@@ -42,20 +42,12 @@ public class RankedProfessorInteractor implements RankedProfessorInputBoundary {
   public void execute(RankedProfessorInputData inputData) {
     final User user = userDataAccess.get(inputData.getUsername());
 
-    // Checked boxes override the profile; nothing checked falls back to the profile.
+    // Checked boxes override the profile; nothing checked falls back to the profile. Helpers check which one to use
     List<String> topics;
-    if (inputData.getTopicFilters().isEmpty()) {
-      topics = user.getInterests();
-    } else {
-      topics = inputData.getTopicFilters();
-    }
+    topics = getTopics(inputData, user);
 
     List<String> locations;
-    if (inputData.getLocationFilters().isEmpty()) {
-      locations = user.getInstitutions();
-    } else {
-      locations = inputData.getLocationFilters();
-    }
+    locations = getLocations(inputData, user);
 
     // Send Error Message if nothing to filter by
     if (topics.isEmpty() && locations.isEmpty()) {
@@ -79,6 +71,26 @@ public class RankedProfessorInteractor implements RankedProfessorInputBoundary {
     }
 
     presenter.prepareSuccessView(new RankedProfessorOutputData(ranked, topics, locations));
+  }
+
+  private static List<String> getLocations(RankedProfessorInputData inputData, User user) {
+    List<String> locations;
+    if (inputData.getLocationFilters().isEmpty()) {
+      locations = user.getInstitutions();
+    } else {
+      locations = inputData.getLocationFilters();
+    }
+    return locations;
+  }
+
+  private static List<String> getTopics(RankedProfessorInputData inputData, User user) {
+    List<String> topics;
+    if (inputData.getTopicFilters().isEmpty()) {
+      topics = user.getInterests();
+    } else {
+      topics = inputData.getTopicFilters();
+    }
+    return topics;
   }
 
   /**
