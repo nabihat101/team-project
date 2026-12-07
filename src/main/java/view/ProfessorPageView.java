@@ -19,7 +19,6 @@ import java.util.function.Supplier;
 
 import interface_adapter.ViewManagerModel;
 
-// May need to change the imports depending on name
 import interface_adapter.rankedProf.RankedProfessorViewModel;
 import interface_adapter.userprofile.UserProfileViewModel;
 

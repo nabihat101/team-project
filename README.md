@@ -291,12 +291,12 @@ Groq
 https://console.groq.com/docs/api-reference#chat-create
 ### **Usage in program:**
 We use Groq to generate personalized cold emails for professors.
-Requests are made with OkHttp, responses are parsed with org.json, and each request is authenticated with a Groq API key read from `api_key.properties` (gitignored and never committed). 
-All API calls live in the data access layer (`data_access/`), in classes defined in the use case layer.
+Requests are made with OkHttp, responses are parsed with org.json, and every request is authenticated with a Groq API key read from `api_key.properties` (gitignored, never
+committed to protect API key). All API calls live in the data access layer (`data_access/`), in classes defined in the use case layer.
 
 **Cold Email**: `EmailGenerationDataAccessObject`
 - `POST /openai/v1/chat/completions` sends the selected professor's name, institution, and research areas along with the user's interests and the email brief.
-- The request uses the model `openai/gpt-oss-120b` as the default, and from `GROQ_MODEL` in `api_key.properties` if specified.
+- The request uses `openai/gpt-oss-120b` as the default model, or `GROQ_MODEL` from `api_key.properties` when specified.
 - The response is parsed into a subject and email body, which the interactor validates before displaying it to the user.
 
 ---
