@@ -1,40 +1,39 @@
 package interface_adapter.professor_pages;
 
-import entities.Professor;
 import use_case.professor_pages.ProfessorPageInputBoundary;
 import use_case.professor_pages.ProfessorPageInputData;
 
-/**
- * Controller for executing functions for use case
- */
+/** Controller for executing functions for use case */
 public class ProfessorPageController {
-    private final ProfessorPageInputBoundary interactor;
+  private final ProfessorPageInputBoundary interactor;
 
-    /**
-     * Init. all fields
-     * @param interactor
-     */
-    public ProfessorPageController(ProfessorPageInputBoundary interactor) {
-        this.interactor = interactor;
-    }
+  /**
+   * Init. all fields
+   *
+   * @param interactor
+   */
+  public ProfessorPageController(ProfessorPageInputBoundary interactor) {
+    this.interactor = interactor;
+  }
 
-    /**
-     * executes the use case for creating prof page
-     * @param id
-     */
-    public void execute(String id) {
-        ProfessorPageInputData inputData = new ProfessorPageInputData(id);
-        interactor.execute(inputData);
-    }
+  /**
+   * executes the use case for creating prof page
+   *
+   * @param id
+   */
+  public void execute(String id) {
+    ProfessorPageInputData inputData = new ProfessorPageInputData(id);
+    interactor.execute(inputData);
+  }
 
-    /**
-     * saves professor to user's
-     * @param username
-     * @param id
-     */
-    public void saveProfessor(String username, String id) {
-        ProfessorPageInputData inputData = new ProfessorPageInputData(username, id);
-        interactor.saveProfessor(inputData);
-    }
-
+  /**
+   * saves professor to user's
+   *
+   * @param username
+   * @param id
+   */
+  public void saveProfessor(String username, String id) {
+    ProfessorPageInputData inputData = new ProfessorPageInputData(username, id);
+    interactor.saveProfessor(inputData);
+  }
 }

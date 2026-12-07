@@ -1,5 +1,6 @@
 package use_case.EmailGeneration;
 
+/** Carries the professor, user, and purpose for an email generation request. */
 public class EmailGenerationInputData {
 
   private final String professorID;

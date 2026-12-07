@@ -13,15 +13,17 @@ public class PaperOfTheDayState {
   private List<String> reasons = new ArrayList<>();
   private String error = null;
 
+
   public String getTitle() {
     return title;
   }
+
 
   public void setTitle(String title) {
     this.title = title;
   }
 
-  public List<String> getAuthors() {
+    public List<String> getAuthors() {
     return authors;
   }
 

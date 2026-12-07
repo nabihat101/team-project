@@ -2,6 +2,7 @@ package entities;
 
 import java.util.List;
 
+/** Creates research paper entities from their source data. */
 public class ResearchPaperFactory {
 
   /**

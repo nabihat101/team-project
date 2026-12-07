@@ -7,6 +7,11 @@ import use_case.PaperOfTheDayUseCase.PaperOfTheDayInputData;
 public class PaperOfTheDayController {
   private final PaperOfTheDayInputBoundary interactor;
 
+  /**
+   * Creates a controller that delegates to the paper-of-the-day interactor.
+   *
+   * @param interactor paper-of-the-day use case
+   */
   public PaperOfTheDayController(PaperOfTheDayInputBoundary interactor) {
     this.interactor = interactor;
   }

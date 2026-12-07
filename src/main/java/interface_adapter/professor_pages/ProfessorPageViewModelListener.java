@@ -1,6 +1,7 @@
 package interface_adapter.professor_pages;
 
-/** Defines what listeners methods are to be implemented */
+/** Receives notifications when professor page state changes. */
 public interface ProfessorPageViewModelListener {
+  /** Receives notification when professor page state changes. */
   void stateChanged();
 }

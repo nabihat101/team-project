@@ -4,6 +4,7 @@ import entities.Professor;
 import entities.User;
 import java.util.List;
 
+/** Provides professor, user, and generated email data to the email use case. */
 public interface EmailGenerationDataAccessInterface {
 
   /**

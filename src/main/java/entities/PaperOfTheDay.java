@@ -9,6 +9,14 @@ public class PaperOfTheDay extends ResearchPaper {
   private final LocalDate date;
   private final List<String> reasons;
 
+  /**
+   * Creates a recommendation associated with a user and date.
+   *
+   * @param paper recommended research paper
+   * @param username user receiving the recommendation
+   * @param date recommendation date
+   * @param reasons reasons the paper was selected
+   */
   public PaperOfTheDay(ResearchPaper paper, String username, LocalDate date, List<String> reasons) {
     super(
         paper.getId(),
@@ -22,6 +30,9 @@ public class PaperOfTheDay extends ResearchPaper {
     this.reasons = reasons;
   }
 
+  /**
+   * @return if the paper is intended to be shown today
+   */
   public boolean isForToday() {
     return date.equals(LocalDate.now());
   }

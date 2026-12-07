@@ -3,6 +3,7 @@ package interface_adapter.PaperOfTheDay;
 import use_case.PaperOfTheDayUseCase.PaperOfTheDayOutputBoundary;
 import use_case.PaperOfTheDayUseCase.PaperOfTheDayOutputData;
 
+/** Presents paper-of-the-day results through its view model. */
 public class PaperOfTheDayPresenter implements PaperOfTheDayOutputBoundary {
   private final PaperOfTheDayViewModel paperOfTheDayViewModel;
 

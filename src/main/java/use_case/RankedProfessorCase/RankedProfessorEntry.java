@@ -2,8 +2,7 @@ package use_case.RankedProfessorCase;
 
 import java.util.List;
 
-/* One row of the ranked list, as given to the output data so the presenter will see it. */
-
+/** Represents one professor entry in the ranked results. */
 public class RankedProfessorEntry {
 
   private final String professorId;
@@ -11,6 +10,14 @@ public class RankedProfessorEntry {
   private final String institution;
   private final List<String> matchedAreas;
 
+  /**
+   * Creates a ranked professor entry.
+   *
+   * @param professorId professor identifier
+   * @param name professor name
+   * @param institution professor institution
+   * @param matchedAreas research areas matching the selected topics
+   */
   public RankedProfessorEntry(
       String professorId, String name, String institution, List<String> matchedAreas) {
     this.professorId = professorId;

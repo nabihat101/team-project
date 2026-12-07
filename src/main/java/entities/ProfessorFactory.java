@@ -2,6 +2,7 @@ package entities;
 
 import java.util.List;
 
+/** Creates professor entities from their source data. */
 public class ProfessorFactory {
 
   /**

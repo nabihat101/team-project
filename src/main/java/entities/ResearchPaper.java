@@ -2,6 +2,7 @@ package entities;
 
 import java.util.List;
 
+/** Represents a research publication and its metadata. */
 public class ResearchPaper {
   private final String id;
   private final String title;

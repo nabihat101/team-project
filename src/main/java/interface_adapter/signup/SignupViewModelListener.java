@@ -1,8 +1,7 @@
 package interface_adapter.signup;
 
-/**
- * Implemented by views that want to know when the signup state changes.
- */
+/** Receives notifications when the signup state changes. */
 public interface SignupViewModelListener {
-    void stateChanged();
+  /** Receives notification when signup state changes. */
+  void stateChanged();
 }

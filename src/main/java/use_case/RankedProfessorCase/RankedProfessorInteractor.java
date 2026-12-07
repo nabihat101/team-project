@@ -5,6 +5,7 @@ import entities.User;
 import java.util.ArrayList;
 import java.util.List;
 
+/** Selects and ranks professors based on the user's topics and locations. */
 public class RankedProfessorInteractor implements RankedProfessorInputBoundary {
   /**
    * TENTATIVE STEPS FOR RANKED PROFESSOR USE CASE 1) Loads User's Profile through DAO 2) Use

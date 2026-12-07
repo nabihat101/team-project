@@ -1,20 +1,20 @@
 package use_case.signup;
 
-import java.util.List;
-
-/**
- * Output Data for the Signup Use Case.
- */
+/** Output Data for the Signup Use Case. */
 public class SignupOutputData {
 
-    private final String username;
+  private final String username;
 
-    public SignupOutputData(String username) {
-        this.username = username;
-    }
+  /**
+   * Creates signup output data for the newly registered user.
+   *
+   * @param username registered account username
+   */
+  public SignupOutputData(String username) {
+    this.username = username;
+  }
 
-    public String getUsername() {
-        return username;
-    }
-
+  public String getUsername() {
+    return username;
+  }
 }

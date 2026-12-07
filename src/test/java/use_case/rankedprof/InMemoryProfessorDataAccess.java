@@ -5,7 +5,6 @@ import java.util.ArrayList;
 import java.util.List;
 import use_case.RankedProfessorCase.RankedProfessorDataAccessInterface;
 
-/* USED ONLY FOR TESTS; THIS CLASS IS A MOCK DAO */
 public class InMemoryProfessorDataAccess implements RankedProfessorDataAccessInterface {
 
   private final List<Professor> professors = new ArrayList<>();

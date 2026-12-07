@@ -6,6 +6,7 @@ import java.util.List;
 import java.util.logging.Level;
 import java.util.logging.Logger;
 
+/** Generates a personalized email using professor and user information. */
 public class EmailGenerationInteractor implements EmailGenerationInputBoundary {
   private static final Logger LOGGER = Logger.getLogger(EmailGenerationInteractor.class.getName());
 

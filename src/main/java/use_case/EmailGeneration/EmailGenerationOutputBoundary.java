@@ -1,5 +1,6 @@
 package use_case.EmailGeneration;
 
+/** Presents the result or failure of an email generation request. */
 public interface EmailGenerationOutputBoundary {
 
   /**

@@ -12,6 +12,13 @@ public class PaperOfTheDayInteractor implements PaperOfTheDayInputBoundary {
   private final PaperOfTheDayDataAccessInterface paperOfTheDayData;
   private final PaperOfTheDayOutputBoundary presenter;
 
+  /**
+   * Creates the interactor with paper search, persistence, and output dependencies.
+   *
+   * @param paperSearch service used to find recent papers
+   * @param paperOfTheDayData access to saved recommendations and user interests
+   * @param presenter presenter for use case results
+   */
   public PaperOfTheDayInteractor(
       PaperSearchInterface paperSearch,
       PaperOfTheDayDataAccessInterface paperOfTheDayData,

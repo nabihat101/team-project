@@ -9,6 +9,11 @@ public class RankedProfessorPresenter implements RankedProfessorOutputBoundary {
 
   private final RankedProfessorViewModel viewModel;
 
+  /**
+   * Creates a presenter backed by the ranked professor view model.
+   *
+   * @param viewModel view model to update with ranked results
+   */
   public RankedProfessorPresenter(RankedProfessorViewModel viewModel) {
     this.viewModel = viewModel;
   }

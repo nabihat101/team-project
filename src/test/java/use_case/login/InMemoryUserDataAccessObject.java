@@ -5,8 +5,6 @@ import java.util.HashMap;
 import java.util.Map;
 import use_case.LoginUseCase.LoginDataAccessInterface;
 
-/* USED ONLY FOR TEST FILE; THIS CLASS IS A MOCK DAO */
-
 public class InMemoryUserDataAccessObject implements LoginDataAccessInterface {
 
   private final Map<String, User> users = new HashMap<>();

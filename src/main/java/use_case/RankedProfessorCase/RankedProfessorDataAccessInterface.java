@@ -3,6 +3,7 @@ package use_case.RankedProfessorCase;
 import entities.Professor;
 import java.util.List;
 
+/** Provides professor data for filtering and ranking. */
 public interface RankedProfessorDataAccessInterface {
   /**
    * Returns professors whose research areas overlap with at least one of the given areas and who

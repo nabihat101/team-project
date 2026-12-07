@@ -4,6 +4,7 @@ import java.util.List;
 import use_case.RankedProfessorCase.RankedProfessorInputBoundary;
 import use_case.RankedProfessorCase.RankedProfessorInputData;
 
+/** Handles requests from the ranked professor view. */
 public class RankedProfessorController {
   private final RankedProfessorInputBoundary interactor;
 

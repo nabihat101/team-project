@@ -1,5 +1,6 @@
 package interface_adapter.emailgeneration;
 
+/** Holds the current email generation view state. */
 public class EmailGenerationState {
   private String subject = "";
   private String emailContent = "";

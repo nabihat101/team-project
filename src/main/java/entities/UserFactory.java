@@ -2,6 +2,7 @@ package entities;
 
 import java.util.List;
 
+/** Creates user entities from signup data. */
 public class UserFactory {
 
   /**

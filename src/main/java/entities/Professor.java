@@ -2,6 +2,7 @@ package entities;
 
 import java.util.List;
 
+/** Represents a professor and their research information. */
 public class Professor {
 
   private final String name;

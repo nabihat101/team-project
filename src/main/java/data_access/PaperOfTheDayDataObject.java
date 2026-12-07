@@ -11,6 +11,7 @@ import org.json.JSONObject;
 import use_case.LoginUseCase.LoginDataAccessInterface;
 import use_case.PaperOfTheDayUseCase.PaperOfTheDayDataAccessInterface;
 
+/** Persists and retrieves each user's paper-of-the-day recommendations. */
 public class PaperOfTheDayDataObject implements PaperOfTheDayDataAccessInterface {
 
   private final File jsonFile;
@@ -20,6 +21,12 @@ public class PaperOfTheDayDataObject implements PaperOfTheDayDataAccessInterface
   private final Map<String, PaperOfTheDay> latestPicks = new HashMap<>();
   private final Map<String, List<String>> pastIds = new HashMap<>();
 
+  /**
+   * Creates the data access object backed by the given JSON file.
+   *
+   * @param jsonPath path to the paper recommendation data
+   * @param userData source of user data
+   */
   public PaperOfTheDayDataObject(String jsonPath, LoginDataAccessInterface userData) {
     this.jsonFile = new File(jsonPath);
     this.userData = userData;

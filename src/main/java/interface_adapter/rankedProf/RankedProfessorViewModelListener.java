@@ -2,7 +2,7 @@ package interface_adapter.rankedProf;
 
 /** The interface for the Ranked Professor View Model Listener */
 public interface RankedProfessorViewModelListener {
-  /* Ranked Professor State was changed */
+  /** Receives notification when ranked professor state changes. */
 
   void stateChanged();
 }

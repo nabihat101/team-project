@@ -2,6 +2,7 @@ package use_case.LoginUseCase;
 
 import entities.User;
 
+/** Provides user account data to the login use case. */
 public interface LoginDataAccessInterface {
 
   /**

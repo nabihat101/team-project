@@ -26,6 +26,7 @@ import javax.swing.SwingWorker;
 import javax.swing.event.DocumentEvent;
 import javax.swing.event.DocumentListener;
 
+/** Displays generated email content and provides email editing controls. */
 public class EmailGenerationView extends JPanel implements EmailGenerationViewModelListener {
   private static final Color NAVY = new Color(0x0F1B2D);
   private static final Color BLUE = new Color(0x1D4ED8);
@@ -52,6 +53,11 @@ public class EmailGenerationView extends JPanel implements EmailGenerationViewMo
   private final JButton undoButton = new JButton("Undo");
   private final JButton redoButton = new JButton("Redo");
 
+  /**
+   * Creates the email generation view.
+   *
+   * @param viewModel view model containing the email generation state
+   */
   public EmailGenerationView(EmailGenerationViewModel viewModel) {
     this.viewModel = viewModel;
     this.viewModel.addListener(this);
@@ -289,6 +295,12 @@ public class EmailGenerationView extends JPanel implements EmailGenerationViewMo
     this.controller = emailGenerationController;
   }
 
+  /**
+   * Loads the view for a professor and user.
+   *
+   * @param professorID professor whose email is being generated
+   * @param username user generating the email
+   */
   public void loadFor(String professorID, String username) {
     this.professorID = professorID == null ? "" : professorID;
     this.username = username == null ? "" : username;

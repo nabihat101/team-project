@@ -1,5 +1,6 @@
 package use_case.EmailGeneration;
 
+/** Holds the generated email subject and body. */
 public class EmailGenerationOutputData {
   private final String subject;
   private final String body;

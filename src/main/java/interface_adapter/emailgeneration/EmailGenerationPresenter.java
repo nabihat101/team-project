@@ -3,6 +3,7 @@ package interface_adapter.emailgeneration;
 import use_case.EmailGeneration.EmailGenerationOutputBoundary;
 import use_case.EmailGeneration.EmailGenerationOutputData;
 
+/** Presents email generation results through the view model. */
 public class EmailGenerationPresenter implements EmailGenerationOutputBoundary {
   private final EmailGenerationViewModel emailGenerationViewModel;
 

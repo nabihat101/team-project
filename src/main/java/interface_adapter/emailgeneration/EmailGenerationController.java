@@ -3,6 +3,7 @@ package interface_adapter.emailgeneration;
 import use_case.EmailGeneration.EmailGenerationInputBoundary;
 import use_case.EmailGeneration.EmailGenerationInputData;
 
+/** Handles requests from the email generation view. */
 public class EmailGenerationController {
   private final EmailGenerationInputBoundary interactor;
 

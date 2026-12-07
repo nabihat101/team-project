@@ -5,6 +5,7 @@ import java.util.ArrayList;
 import java.util.Deque;
 import java.util.List;
 
+/** Stores email generation state and notifies its listeners of changes. */
 public class EmailGenerationViewModel {
   private final List<EmailGenerationViewModelListener> listeners = new ArrayList<>();
   private final Deque<EmailMemento> undoStack = new ArrayDeque<>();

@@ -11,6 +11,16 @@ public class PaperOfTheDayOutputData {
   private final String abstractText;
   private final List<String> reasons;
 
+  /**
+   * Creates output data for a paper-of-the-day recommendation.
+   *
+   * @param title paper title
+   * @param authors paper authors
+   * @param year publication year
+   * @param url paper URL
+   * @param abstractText paper abstract
+   * @param reasons explanation for the recommendation
+   */
   public PaperOfTheDayOutputData(
       String title,
       List<String> authors,

@@ -14,9 +14,26 @@ public interface PaperOfTheDayDataAccessInterface {
    */
   PaperOfTheDay getTodaysPaper(String username);
 
+  /**
+   * Returns paper identifiers previously recommended to the user.
+   *
+   * @param username account whose recommendation history is requested
+   * @return identifiers of previously recommended papers
+   */
   List<String> getPastPaperIds(String username);
 
+  /**
+   * Returns the user's research interests.
+   *
+   * @param username account whose interests are requested
+   * @return the user's research interests
+   */
   List<String> getInterests(String username);
 
+  /**
+   * Saves a paper-of-the-day recommendation.
+   *
+   * @param paperOfTheDay recommendation to save
+   */
   void save(PaperOfTheDay paperOfTheDay);
 }

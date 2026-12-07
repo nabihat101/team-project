@@ -1,11 +1,18 @@
 package use_case.professor_pages;
 
-import entities.Professor;
-
-/**
- * Defines methods to be used by Prof Pages controller and implemented methods by interactor
- */
+/** Defines methods to be used by Prof Pages controller and implemented methods by interactor */
 public interface ProfessorPageInputBoundary {
-    void execute(ProfessorPageInputData inputData);
-    void saveProfessor(ProfessorPageInputData inputData);
+  /**
+   * Loads the professor page for the requested professor.
+   *
+   * @param inputData professor page request
+   */
+  void execute(ProfessorPageInputData inputData);
+
+  /**
+   * Records that the user contacted the requested professor.
+   *
+   * @param inputData professor contact request
+   */
+  void saveProfessor(ProfessorPageInputData inputData);
 }
