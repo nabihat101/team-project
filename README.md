@@ -329,8 +329,29 @@ All use cases follow CA, so their UML diagrams are mostly similar. Below is an e
 
 ---
 ## How to Run
-[Instructions for running the program.]
 
+### 1. Create the API key file
+Create a file called `api_key.properties` in the `src` folder.
+
+### 2. Add your OpenAlex API key
+1. Create a free account at https://openalex.org/login.
+2. Go to **Settings**, then open the **API Key** tab.
+3. Copy your key.
+
+### 3. Add your Groq API key
+1. Create a Groq account at https://console.groq.com.
+2. Open the **API Keys** tab.
+3. Create a key and copy it.
+
+### 4. Save your keys
+Your `api_key.properties` file should look like this:
+
+```properties
+OPENALEX_API_KEY=your_openalex_key
+GROQ_API_KEY=your_groq_key
+```
+### 5. Run the program
+Open `src/java/app/Main.java` and run it in your IDE.
 ---
 ## Notes
 [Any additional project information.]
