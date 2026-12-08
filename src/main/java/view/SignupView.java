@@ -75,7 +75,7 @@ public class SignupView extends JPanel implements ActionListener, SignupViewMode
     panel.setPreferredSize(new Dimension(280, 0));
     panel.setBorder(BorderFactory.createEmptyBorder(0, 40, 0, 40));
 
-    final JLabel title = new JLabel("CS Research Finder");
+    final JLabel title = new JLabel("NERO");
     title.setFont(new Font(FONT, Font.BOLD, 28));
     title.setForeground(Color.WHITE);
 
