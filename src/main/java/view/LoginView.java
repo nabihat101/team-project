@@ -88,11 +88,11 @@ public class LoginView extends JPanel implements ActionListener, LoginViewModelL
     panel.setBackground(NAVY);
     panel.setBorder(BorderFactory.createEmptyBorder(0, 48, 0, 48));
 
-    final JLabel title = new JLabel("CS Research Finder");
+    final JLabel title = new JLabel("NERO");
     title.setFont(new Font(FONT, Font.BOLD, 30));
     title.setForeground(Color.WHITE);
 
-    final JLabel tagline = new JLabel("Find new papers and the professors behind them.");
+    final JLabel tagline = new JLabel("New Educational Research Opportunities.");
     tagline.setFont(new Font(FONT, Font.PLAIN, 15));
     tagline.setForeground(new Color(0xC3CCE0));
 

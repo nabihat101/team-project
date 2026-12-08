@@ -105,5 +105,13 @@
     "savedPapers": [],
     "username": "dana",
     "contactedProfessors": []
+  },
+  {
+    "institutions": ["University of British Columbia"],
+    "password": "20072",
+    "interests": ["Artificial Intelligence"],
+    "savedPapers": [],
+    "username": "dana2",
+    "contactedProfessors": []
   }
 ]}

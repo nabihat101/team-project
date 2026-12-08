@@ -363,7 +363,7 @@ public class AppBuilder {
    * @return application view
    */
   public JFrame build() {
-    JFrame application = new JFrame("CS Research Finder");
+    JFrame application = new JFrame("NERO");
     application.setDefaultCloseOperation(WindowConstants.EXIT_ON_CLOSE);
     application.add(cardPanel);
 
