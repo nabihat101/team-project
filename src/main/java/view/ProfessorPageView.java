@@ -48,7 +48,7 @@ public class ProfessorPageView extends JPanel
   private final JButton homeButton = new JButton("Home");
   private final JButton profileButton = new JButton("My Profile");
   private final JButton generateEmailButton = new JButton("Generate Email");
-  private final JButton contactProfButton = new JButton("Contacted Professor");
+  private final JButton contactProfButton = new JButton("Mark Professor as Contacted");
   private String username;
 
   /**
