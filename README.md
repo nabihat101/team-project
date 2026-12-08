@@ -22,8 +22,8 @@ The scope of the project will be institutions in Canada, mainly in the GTA and o
 ## As a user, I want to be able to receive a ranked list of professors who match my research interests and preferred location/institution (either from my profile, or from the filters I adjust), so that I know who I can contact for opportunities.
 ## As a user, I want to be able to receive a recommended research paper that is catered to my interests so that I can explore this area more.
 ## As a user, I want to be able to click on a professor name and be shown all research papers a professor has published so that I can click through relevent papers and track if I've contacted said professor.
+## As a user, I want to manage my saved papers, contacted professors and preferences on my profile page, so that I can keep track of my research search.
 ## As a user, I want to save a paper from a professor's page, so that I can easily return to it later.
-##  As a user, I want to manage my saved papers, contacted professors and preferences on my profile page, so that I can keep track of my research search.
 ## As a user, I want to be able to receive a cold email template while I’m visiting a professor page that is personalized with my interests and the professor’s area of research.
 
 
@@ -214,24 +214,22 @@ The user visits a professor's profile page and clicks the "Generate Cold Email" 
 User
 #### Preconditions:
 - User has an account and is logged in
-- User may or may not have saved any papers or contacted any professors yet
 #### Trigger:
 The user clicks on the "My Profile" button from the home page
 #### Success Outcome:
-- The profile page opens and shows the user's account information and research interests
-- The page shows a list of the research papers the user has saved
-- The page shows a list of the professors the user has contacted, along with the date and status (whether the professor has responded or not)
-- If a list is empty, the page shows a helpful message instead of a blank space
-- The user can click on a paper to view it, and on a professor to go to their profile page
+- User sees their account information, interests, preferred institutions, saved papers and contacted professors
+- Changes to saved papers, response status, interests or institutions are saved
 #### Main Success Scenario:
-1. User clicks on the "My Profile" button
-2. System retrieves the user's account information and research interests from the database
-3. System retrieves the list of research papers the user has saved
-4. System retrieves the list of professors the user has contacted, with the date and status for each
-5. System combines this information into a profile view
-6. System displays the profile page with the user's interests, saved papers and contacted professors
-7. User looks through the lists and clicks on a paper or a professor
-8. System opens the paper, or that professor's profile page
+1. User clicks "My Profile"
+2. System retrieves the user's preferences and research interests, saved papers and contacted professors
+3. System displays the profile page
+4. User opens a saved paper or professor page
+5. User unsaves a paper they no longer want
+6. User updates whether a professor has responded
+7. User edits interests or preferred institutions
+8. System saves the changes and updates the page
+
+
 #### Extensions:
 ##### 3a: User has not saved any research papers
 1. System displays a message such as "You haven't saved any papers yet. Browse professors' work to start saving papers."
@@ -239,6 +237,23 @@ The user clicks on the "My Profile" button from the home page
 ##### 4a: User has not contacted any professors
 1. System displays a message such as "You haven't marked any professors as contacted yet."
 2. Use case continues at step 5
+
+### Use Case 7: Save a Paper
+**Primary Actor:** User
+
+**Preconditions:** User is logged in and viewing the professor's profile
+
+**Trigger:** User clicks save on a paper
+
+**Success Outcome:** The paper appears in the saved papers on the user's profile
+
+**Main Success Scenario:**
+1. User clicks save on a paper
+2. System adds the paper to the user's saved papers
+3. System confirms it was saved
+
+**Extensions:**
+- 2a. Paper already saved: System tells the user and doesn't add a duplicate.
 
 ## Minimal Viable Product (MVP) 
 ** Each use case corresponds to one user story. 
@@ -248,7 +263,7 @@ The user clicks on the "My Profile" button from the home page
 | Yusyra | Use Case #2 - Ranked List of Professors + Use Case #1 - Signing Up/Creating Account|
 | Dana | Use Case #3 - Recommended Papers Systems + DAO for Login and Signup (read/write to JSON)|
 | Jasmine | Use Case #5 - Cold Emailing + Checkstyle|
-| Iman | Use Case #6 - User System + Use Case # -- - Saving Contacted Professors|
+| Iman | Use Case #6 - User System + Use Case #7 - Saving Contacted Professors|
 ---
 ## Entities
 ### User
