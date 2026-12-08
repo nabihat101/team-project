@@ -105,7 +105,6 @@ public class PaperOfTheDayInteractor implements PaperOfTheDayInputBoundary {
   }
 
   private double score(ResearchPaper paper, List<String> interests) {
-    // TODO: implement citations in the scoring algorithm
 
     String titleText = (paper.getTitle()).toLowerCase();
     String abstractText = (paper.getAbstractText()).toLowerCase();
@@ -121,7 +120,7 @@ public class PaperOfTheDayInteractor implements PaperOfTheDayInputBoundary {
     }
     double interestScore = 0;
 
-    // get interest score an
+    // get interest score
     if (!interests.isEmpty()) {
       interestScore = matches / interests.size();
     }

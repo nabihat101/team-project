@@ -145,7 +145,7 @@ public class UserProfileView extends JPanel implements UserProfileViewModelListe
     final JPanel heading = new JPanel();
     heading.setOpaque(false);
     heading.setLayout(new BoxLayout(heading, BoxLayout.Y_AXIS));
-    final JLabel eyebrow = new JLabel("CS RESEARCH FINDER");
+    final JLabel eyebrow = new JLabel("NERO");
     eyebrow.setFont(new Font(FONT, Font.BOLD, 11));
     eyebrow.setForeground(new Color(0xAFC3F8));
     eyebrow.setAlignmentX(LEFT_ALIGNMENT);
