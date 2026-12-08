@@ -347,8 +347,8 @@ Create a file called `api_key.properties` in the `src` folder.
 Your `api_key.properties` file should look like this:
 
 ```properties
-OPENALEX_API_KEY=your_openalex_key
-GROQ_API_KEY=your_groq_key
+OPENALEX_API_KEY= your openalex key
+GROQ_API_KEY= your groq key
 ```
 ### 5. Run the program
 Open `src/java/app/Main.java` and run it in your IDE.
