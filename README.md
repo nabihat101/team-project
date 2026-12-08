@@ -18,12 +18,15 @@ The scope of the project will be institutions in Canada, mainly in the GTA and o
 
 ---
 ## User Stories
-### As a user, I want to be able to create an account and login with my interests so that I can receive personalized research papers and cold emails. 
-### As a user, I want to be able to receive a ranked list of professors who match my research interests and preferred location/institution (either from my profile, or from the filters I adjust), so that I know who I can contact for opportunities.
-### As a user, I want to see the research papers I’ve saved and the professors I’ve contacted on my profile page, so that I can easily return to the work I’m interested in and keep track of who I’ve already reached out to
-### As a user, I want to be able to receive a recommended research paper that is catered to my interests so that I can explore this area more.
-### As a user, I want to be able to click on a professor name and be shown all research papers a professor has published so that I can click through relevent papers and track if I've contacted said professor.
-### As a user, I want to be able to receive a cold email template while I’m visiting a professor page that is personalized with my interests and the professor’s area of research.
+## As a user, I want to be able to create an account and login with my interests so that I can receive personalized research papers and cold emails. 
+## As a user, I want to be able to receive a ranked list of professors who match my research interests and preferred location/institution (either from my profile, or from the filters I adjust), so that I know who I can contact for opportunities.
+## As a user, I want to be able to receive a recommended research paper that is catered to my interests so that I can explore this area more.
+## As a user, I want to be able to click on a professor name and be shown all research papers a professor has published so that I can click through relevent papers and track if I've contacted said professor.
+## As a user, I want to save a paper from a professor's page, so that I can easily return to it later.
+##  As a user, I want to manage my saved papers, contacted professors and preferences on my profile page, so that I can keep track of my research search.
+## As a user, I want to be able to receive a cold email template while I’m visiting a professor page that is personalized with my interests and the professor’s area of research.
+
+
 ---
 ## Use Cases
 ### Use Case 1: Signing up/Creating an account 
@@ -254,7 +257,6 @@ Instances: username, password, research interests, location preferences
 Instances: id, name, institution, research areas, publications
 ### ResearchPaper
 Instances: id, title, authors, year, abstract, url
-
 ### ContactedProfessor; Subclass of Professor
 Instances: id, name, institution, contactedOn (date), responded
 ### PaperOfTheDay; Subclass of ResearchPaper: 
